@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ระบบคำนวณและสุ่มตัวเลขจากสถิติสลากกินแบ่งรัฐบาล 10 ปี - Weighted Statistical Model">
+<meta name="theme-color" content="#0f172a">
+<title>JackZaa AI · ระบบคำนวณและสุ่มตัวเลขจากสถิติ 10 ปี</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================================
+   DESIGN TOKENS
+   ============================================================ */
+:root{
+    --bg-base:#0a0f1c;
+    --bg-elevated:#111827;
+    --bg-card:rgba(30,41,59,.7);
+    --bg-card-solid:#1e293b;
+    --border-subtle:rgba(148,163,184,.15);
+    --border-strong:rgba(148,163,184,.3);
+
+    --text-primary:#f8fafc;
+    --text-secondary:#94a3b8;
+    --text-muted:#64748b;
+
+    --accent-blue:#38bdf8;
+    --accent-purple:#a855f7;
+    --accent-green:#10b981;
+    --accent-gold:#f59e0b;
+    --accent-red:#ef4444;
+
+    --radius-sm:8px;
+    --radius-md:12px;
+    --radius-lg:16px;
+    --radius-xl:24px;
+
+    --shadow-sm:0 2px 8px rgba(0,0,0,.25);
+    --shadow-md:0 8px 24px rgba(0,0,0,.35);
+    --shadow-lg:0 20px 50px rgba(0,0,0,.45);
+    --shadow-glow-blue:0 0 24px rgba(56,189,248,.25);
+    --shadow-glow-purple:0 0 24px rgba(168,85,247,.25);
+    --shadow-glow-green:0 0 24px rgba(16,185,129,.25);
+
+    --ease-out:cubic-bezier(.16,1,.3,1);
+    --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+    font-family:'Prompt',system-ui,-apple-system,sans-serif;
+    background:var(--bg-base);
+    color:var(--text-primary);
+    min-height:100vh;
+    display:flex;flex-direction:column;
+    line-height:1.6;
+    overflow-x:hidden;
+    position:relative;
+}
+
+/* Ambient background glow */
+body::before{
+    content:'';
+    position:fixed;inset:0;
+    background:
+        radial-gradient(circle at 15% 10%, rgba(56,189,248,.08), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(168,85,247,.08), transparent 40%),
+        radial-gradient(circle at 50% 90%, rgba(16,185,129,.06), transparent 50%);
+    pointer-events:none;z-index:0;
+}
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.mono{font-family:'JetBrains Mono',monospace;font-feature-settings:'tnum'}
+
+/* ============================================================
+   STICKY HEADER
+   ============================================================ */
+.app-header{
+    position:sticky;top:0;z-index:100;
+    background:rgba(10,15,28,.85);
+    backdrop-filter:blur(16px);
+    -webkit-backdrop-filter:blur(16px);
+    border-bottom:1px solid var(--border-subtle);
+}
+.app-header-inner{
+    max-width:1240px;margin:0 auto;padding:14px 20px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+}
+.brand{
+    display:flex;align-items:center;gap:10px;
+    text-decoration:none;color:var(--text-primary);
+}
+.brand-logo{
+    width:36px;height:36px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:1.1rem;color:#fff;
+    box-shadow:var(--shadow-glow-blue);
+}
+.brand-name{font-weight:700;font-size:1.05rem;letter-spacing:-.01em}
+.brand-sub{font-size:.75rem;color:var(--text-muted);font-weight:400}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn-pro{
+    font-family:inherit;font-weight:600;font-size:.85rem;
+    padding:8px 16px;border-radius:999px;cursor:pointer;
+    border:1px solid var(--border-strong);
+    background:rgba(30,41,59,.6);color:var(--text-primary);
+    transition:all .2s var(--ease-out);
+    display:inline-flex;align-items:center;gap:6px;
+    white-space:nowrap;
+}
+.btn-pro:hover{background:rgba(51,65,85,.9);border-color:var(--accent-blue);transform:translateY(-1px)}
+.btn-pro:active{transform:translateY(0)}
+.btn-pro:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-pro:focus-visible{outline:2px solid var(--accent-blue);outline-offset:2px}
+
+.btn-primary-glow{
+    background:linear-gradient(135deg,#0284c7,#38bdf8);
+    border:none;color:#fff;font-weight:700;
+    box-shadow:var(--shadow-glow-blue);
+}
+.btn-primary-glow:hover{background:linear-gradient(135deg,#0369a1,#0284c7);box-shadow:0 0 32px rgba(56,189,248,.4)}
+
+.btn-purple-glow{
+    background:linear-gradient(135deg,#7e22ce,#a855f7);
+    border:none;color:#fff;font-weight:700;
+    box-shadow:var(--shadow-glow-purple);
+}
+.btn-purple-glow:hover{background:linear-gradient(135deg,#6b21a8,#7e22ce);box-shadow:0 0 32px rgba(168,85,247,.4)}
+
+.btn-green-glow{
+    background:linear-gradient(135deg,#059669,#10b981);
+    border:none;color:#fff;font-weight:700;
+    box-shadow:var(--shadow-glow-green);
+}
+.btn-green-glow:hover{background:linear-gradient(135deg,#047857,#059669);box-shadow:0 0 32px rgba(16,185,129,.4)}
+
+.btn-gold-glow{
+    background:linear-gradient(135deg,#b45309,#f59e0b);
+    border:none;color:#fff;font-weight:700;
+    box-shadow:0 0 24px rgba(245,158,11,.3);
+    font-size:1rem;padding:14px 32px;
+}
+.btn-gold-glow:hover{background:linear-gradient(135deg,#92400e,#d97706);box-shadow:0 0 40px rgba(245,158,11,.5);transform:translateY(-2px)}
+
+/* ============================================================
+   MAIN LAYOUT
+   ============================================================ */
+.app-main{
+    flex:1;
+    max-width:1240px;width:100%;margin:0 auto;
+    padding:40px 20px 60px;
+    position:relative;z-index:1;
+}
+
+/* Hero */
+.hero{text-align:center;margin-bottom:40px}
+.hero h1{
+    font-size:clamp(1.75rem,4vw,2.5rem);
+    font-weight:800;letter-spacing:-.02em;
+    background:linear-gradient(135deg,#f8fafc 0%,#38bdf8 50%,#a855f7 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;
+    margin-bottom:8px;
+}
+.hero p{color:var(--text-secondary);font-size:.95rem;max-width:640px;margin:0 auto 24px}
+
+/* Status strip */
+.status-strip{
+    display:inline-flex;flex-wrap:wrap;justify-content:center;
+    align-items:center;gap:8px;
+    background:rgba(30,41,59,.7);
+    border:1px solid var(--border-subtle);
+    border-radius:999px;padding:8px 12px;
+    backdrop-filter:blur(8px);
+}
+.status-pill{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:.8rem;font-weight:600;padding:4px 12px;
+    border-radius:999px;
+    background:rgba(16,185,129,.15);
+    color:#34d399;
+    border:1px solid rgba(16,185,129,.3);
+}
+.status-pill.upload{background:rgba(56,189,248,.15);color:#38bdf8;border-color:rgba(56,189,248,.3)}
+.status-pill .dot{
+    width:6px;height:6px;border-radius:50%;
+    background:currentColor;animation:pulse 2s infinite;
+}
+@keyframes pulse{
+    0%,100%{opacity:1}
+    50%{opacity:.4}
+}
+
+/* Auto-spin CTA */
+.cta-area{margin-top:24px;text-align:center}
+
+/* ============================================================
+   CARDS
+   ============================================================ */
+.grid{display:grid;gap:20px}
+.grid-main{grid-template-columns:1fr}
+@media(min-width:992px){
+    .grid-main{grid-template-columns:1.4fr 1fr}
+    .grid-main > .span-full{grid-column:1/-1}
+}
+@media(min-width:1200px){
+    .grid-main{grid-template-columns:1.6fr 1fr}
+}
+
+.card-pro{
+    background:var(--bg-card);
+    border:1px solid var(--border-subtle);
+    border-radius:var(--radius-xl);
+    padding:28px;
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    box-shadow:var(--shadow-md);
+    transition:all .3s var(--ease-out);
+    position:relative;overflow:hidden;
+}
+.card-pro::before{
+    content:'';
+    position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(148,163,184,.3),transparent);
+}
+.card-pro:hover{
+    border-color:var(--border-strong);
+    box-shadow:var(--shadow-lg);
+}
+.card-pro.span-full{grid-column:1/-1}
+
+.card-head{
+    display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:10px;margin-bottom:20px;
+}
+.card-badge{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:.75rem;font-weight:600;letter-spacing:.02em;
+    padding:4px 12px;border-radius:999px;
+    background:rgba(51,65,85,.8);
+    color:#cbd5e1;
+    text-transform:uppercase;
+}
+.card-meta{font-size:.8rem;color:var(--text-muted);font-weight:500}
+
+/* ============================================================
+   DIGIT BOXES
+   ============================================================ */
+.digit-display{
+    display:flex;justify-content:center;flex-wrap:wrap;
+    gap:8px;padding:8px 0;
+}
+.digit-box{
+    display:inline-flex;align-items:center;justify-content:center;
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;font-variant-numeric:tabular-nums;
+    background:linear-gradient(145deg,rgba(15,23,42,.9),rgba(30,41,59,.9));
+    border:2px solid var(--accent-blue);
+    color:var(--accent-blue);
+    border-radius:var(--radius-md);
+    box-shadow:0 0 20px rgba(56,189,248,.15),inset 0 0 10px rgba(56,189,248,.05);
+    transition:all .25s var(--ease-spring);
+    position:relative;
+}
+.digit-box.settled{
+    animation:settle .4s var(--ease-spring);
+}
+@keyframes settle{
+    0%{transform:scale(1)}
+    50%{transform:scale(1.08);box-shadow:0 0 30px rgba(56,189,248,.4)}
+    100%{transform:scale(1)}
+}
+.digit-6{width:58px;height:76px;font-size:2.2rem}
+.digit-3{width:44px;height:56px;font-size:1.5rem;border-color:var(--accent-purple);color:#c084fc;box-shadow:0 0 16px rgba(168,85,247,.15),inset 0 0 8px rgba(168,85,247,.05)}
+.digit-3.settled{box-shadow:0 0 30px rgba(168,85,247,.4)}
+.digit-2{width:72px;height:88px;font-size:2.6rem;border-color:var(--accent-green);color:#34d399;box-shadow:0 0 20px rgba(16,185,129,.15),inset 0 0 10px rgba(16,185,129,.05)}
+.digit-2.settled{box-shadow:0 0 30px rgba(16,185,129,.4)}
+
+/* 3-digit groups */
+.three-groups{
+    display:flex;justify-content:center;flex-wrap:wrap;gap:12px;
+}
+.three-group{
+    background:rgba(15,23,42,.6);
+    border:1px solid var(--border-subtle);
+    border-radius:var(--radius-lg);
+    padding:16px;min-width:220px;
+    flex:1;max-width:280px;
+}
+.three-group-title{
+    font-size:.8rem;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;
+    border-bottom:1px dashed var(--border-strong);
+    display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.three-group.front .three-group-title{color:#c084fc}
+.three-group.last .three-group-title{color:#38bdf8}
+.three-pair{
+    display:flex;justify-content:center;align-items:center;
+    gap:8px;margin-bottom:8px;
+}
+.three-pair:last-child{margin-bottom:0}
+.pair-label{
+    font-size:.7rem;color:var(--text-muted);
+    min-width:52px;text-align:right;font-weight:500;
+}
+
+/* Action row */
+.action-row{
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
+    margin-top:14px;
+}
+.btn-micro{
+    font-family:inherit;font-size:.75rem;font-weight:600;
+    padding:5px 12px;border-radius:999px;
+    border:1px solid var(--border-subtle);
+    background:rgba(15,23,42,.6);color:var(--text-secondary);
+    cursor:pointer;transition:all .15s;
+    display:inline-flex;align-items:center;gap:4px;
+}
+.btn-micro:hover{background:rgba(51,65,85,.9);color:var(--text-primary);border-color:var(--border-strong)}
+.btn-micro:disabled{opacity:.4;cursor:not-allowed}
+
+/* ============================================================
+   EXPORT BAR
+   ============================================================ */
+.export-bar{
+    display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
+    margin-top:28px;padding:16px;
+    background:rgba(30,41,59,.4);
+    border:1px solid var(--border-subtle);
+    border-radius:var(--radius-lg);
+}
+
+/* ============================================================
+   COLLAPSE / HISTORY
+   ============================================================ */
+.panel{
+    margin-top:24px;
+    background:var(--bg-card);
+    border:1px solid var(--border-subtle);
+    border-radius:var(--radius-xl);
+    overflow:hidden;
+    backdrop-filter:blur(12px);
+}
+.panel-header{
+    padding:18px 24px;cursor:pointer;
+    display:flex;justify-content:space-between;align-items:center;
+    transition:background .2s;user-select:none;
+}
+.panel-header:hover{background:rgba(51,65,85,.4)}
+.panel-title{
+    font-weight:700;font-size:1rem;color:var(--accent-blue);
+    display:flex;align-items:center;gap:8px;
+}
+.panel-body{
+    max-height:0;overflow:hidden;
+    transition:max-height .4s var(--ease-out),padding .4s var(--ease-out);
+    padding:0 24px;
+}
+.panel-body.open{max-height:2400px;padding:0 24px 24px}
+
+/* History item */
+.history-item{
+    background:rgba(15,23,42,.6);
+    border:1px solid var(--border-subtle);
+    border-radius:var(--radius-md);
+    padding:14px 16px;margin-bottom:10px;
+    transition:all .2s;
+}
+.history-item:hover{border-color:var(--border-strong);background:rgba(15,23,42,.8)}
+.history-meta{
+    display:flex;justify-content:space-between;align-items:center;
+    flex-wrap:wrap;gap:8px;margin-bottom:10px;
+}
+.history-time{font-size:.75rem;color:var(--text-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.history-tag{
+    font-size:.68rem;font-weight:700;padding:3px 10px;
+    border-radius:999px;text-transform:uppercase;letter-spacing:.04em;
+    background:rgba(51,65,85,.9);color:#cbd5e1;
+}
+.history-tag.auto{background:rgba(245,158,11,.2);color:#fbbf24}
+.history-tag.single{background:rgba(59,130,246,.2);color:#93c5fd}
+.history-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+.history-row:last-child{margin-bottom:0}
+.history-val{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;font-size:.9rem;letter-spacing:.04em;
+}
+.history-val.c6{color:var(--accent-blue)}
+.history-val.c3{color:var(--accent-purple)}
+.history-val.c2{color:var(--accent-green)}
+.history-actions{display:flex;gap:4px}
+.history-btn{
+    background:rgba(51,65,85,.9);border:none;color:#cbd5e1;
+    padding:4px 10px;border-radius:999px;font-size:.75rem;
+    cursor:pointer;transition:all .15s;
+}
+.history-btn:hover{background:var(--accent-blue);color:#0f172a}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+.toast-stack{
+    position:fixed;bottom:24px;right:24px;z-index:9999;
+    display:flex;flex-direction:column;gap:10px;
+    pointer-events:none;max-width:calc(100vw - 48px);
+}
+.toast-pro{
+    background:rgba(30,41,59,.95);
+    border:1px solid var(--border-strong);
+    color:var(--text-primary);
+    padding:14px 18px;border-radius:var(--radius-md);
+    box-shadow:var(--shadow-lg);
+    backdrop-filter:blur(12px);
+    font-size:.875rem;font-weight:500;
+    display:flex;align-items:center;gap:10px;
+    animation:toastIn .4s var(--ease-spring);
+    pointer-events:auto;
+    position:relative;overflow:hidden;
+    min-width:240px;
+}
+.toast-pro::after{
+    content:'';position:absolute;bottom:0;left:0;height:2px;
+    background:currentColor;animation:toastProgress 2.5s linear;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastProgress{from{width:100%}to{width:0}}
+.toast-pro.success{border-color:rgba(16,185,129,.5);color:#34d399}
+.toast-pro.info{border-color:rgba(56,189,248,.5);color:#38bdf8}
+.toast-pro.error{border-color:rgba(239,68,68,.5);color:#f87171}
+
+/* ============================================================
+   SPINNER
+   ============================================================ */
+.spinner{
+    display:inline-block;width:16px;height:16px;
+    border:2px solid rgba(255,255,255,.25);
+    border-top-color:#fff;border-radius:50%;
+    animation:spin .7s linear infinite;
+    vertical-align:middle;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.app-footer{
+    padding:24px 20px;text-align:center;
+    color:var(--text-muted);font-size:.8rem;
+    border-top:1px solid var(--border-subtle);
+    background:rgba(10,15,28,.5);
+}
+.app-footer strong{color:var(--text-secondary);font-weight:600}
+
+/* ============================================================
+   MODAL OVERRIDE
+   ============================================================ */
+.modal-content{
+    background:var(--bg-card-solid)!important;
+    border:1px solid var(--border-strong)!important;
+    border-radius:var(--radius-xl)!important;
+}
+.modal-header{border-bottom:1px solid var(--border-subtle)!important}
+.modal-title{color:var(--accent-blue)!important;font-weight:700}
+.freq-table{width:100%;font-size:.8rem;border-collapse:collapse}
+.freq-table th,.freq-table td{
+    text-align:center;padding:6px;border:1px solid var(--border-subtle);
+}
+.freq-table th{background:rgba(15,23,42,.8);color:var(--accent-blue);font-weight:700}
+.freq-cell{position:relative}
+.freq-bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent-blue);border-radius:2px}
+.freq-cell.max{background:rgba(56,189,248,.12)}
+
+/* ============================================================
+   KBD
+   ============================================================ */
+kbd{
+    display:inline-block;padding:2px 6px;font-size:.7rem;
+    font-family:'JetBrains Mono',monospace;
+    background:rgba(51,65,85,.9);border:1px solid var(--border-strong);
+    border-radius:4px;color:#cbd5e1;font-weight:600;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width:576px){
+    .app-header-inner{padding:12px 16px;flex-direction:column;align-items:stretch}
+    .brand{justify-content:center}
+    .header-actions{justify-content:center}
+    .app-main{padding:24px 16px 40px}
+    .card-pro{padding:20px}
+    .digit-6{width:44px;height:58px;font-size:1.6rem}
+    .digit-3{width:36px;height:46px;font-size:1.3rem}
+    .digit-2{width:56px;height:70px;font-size:2rem}
+    .three-group{padding:12px;min-width:0}
+    .pair-label{min-width:44px;font-size:.65rem}
+    .toast-stack{left:16px;right:16px;bottom:16px;max-width:none}
+    .btn-gold-glow{padding:12px 24px;font-size:.9rem;width:100%}
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+        animation-duration:.01ms!important;
+        transition-duration:.01ms!important;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     STICKY HEADER
+     ============================================================ -->
+<header class="app-header">
+    <div class="app-header-inner">
+        <a href="#" class="brand">
+            <div class="brand-logo">J</div>
+            <div>
+                <div class="brand-name">JackZaa AI</div>
+                <div class="brand-sub">Statistical Lottery Engine</div>
+            </div>
+        </a>
+        <div class="header-actions">
+            <button class="btn-pro" onclick="showModelDetails()" aria-label="ดูรายละเอียดโมเดล">📊 โมเดล</button>
+            <button class="btn-pro" onclick="resetModel()" aria-label="รีเซ็ต">↻ รีเซ็ต</button>
+        </div>
+    </div>
+</header>
+
+<!-- ============================================================
+     MAIN
+     ============================================================ -->
+<main class="app-main">
+
+    <!-- Hero -->
+    <section class="hero">
+        <h1>ระบบคำนวณและสุ่มตัวเลขจากสถิติ 10 ปี</h1>
+        <p>คำนวณความน่าจะเป็นแบบถ่วงน้ำหนักรายหลัก (Weighted Statistical Model) จากข้อมูลผลสลากกินแบ่งรัฐบาลย้อนหลัง</p>
+
+        <div class="status-strip">
+            <span class="status-pill upload" id="dataStatusBadge">
+                <span class="dot"></span> กำลังโหลด...
+            </span>
+            <label for="fileUpload" class="btn-pro" style="cursor:pointer;margin:0">
+                📁 อัปโหลดไฟล์ (.txt / .csv / .xlsx)
+            </label>
+            <input type="file" id="fileUpload" accept=".txt,.csv,.xlsx,.xls" style="display:none">
+        </div>
+
+        <div class="cta-area">
+            <button class="btn-pro btn-gold-glow" id="autoSpinBtn" onclick="autoSpinAll()" aria-label="สุ่มทั้งหมด">
+                🎲 สุ่มทั้งหมด (6 หลัก + 3 หลัก ×4 + 2 หลัก)
+            </button>
+        </div>
+        <p style="margin-top:14px;font-size:.75rem;color:var(--text-muted)">
+            <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd> สุ่มทั้งหมด · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> คัดลอกทั้งหมด · <kbd>Esc</kbd> ปิด Modal
+        </p>
+    </section>
+
+    <!-- Cards Grid -->
+    <div class="grid grid-main">
+
+        <!-- 6 หลัก -->
+        <div class="card-pro span-full">
+            <div class="card-head">
+                <span class="card-badge">🏆 หมวดที่ 1 · รางวัลที่ 1 (6 หลัก)</span>
+                <span class="card-meta">สุ่ม 1 ชุด · ความถี่ 6 ตำแหน่ง</span>
+            </div>
+            <div class="digit-display" id="display6">
+                <div class="digit-box digit-6">-</div>
+                <div class="digit-box digit-6">-</div>
+                <div class="digit-box digit-6">-</div>
+                <div class="digit-box digit-6">-</div>
+                <div class="digit-box digit-6">-</div>
+                <div class="digit-box digit-6">-</div>
+            </div>
+            <div class="action-row" style="margin-top:20px">
+                <button class="btn-pro btn-primary-glow" id="btn6" onclick="generate6Digits()" style="font-size:.95rem;padding:11px 28px">
+                    ⚡ คำนวณและสุ่มเลข 6 หลัก
+                </button>
+            </div>
+            <div class="action-row">
+                <button class="btn-micro" onclick="copyResult('6')">📋 คัดลอก</button>
+            </div>
+        </div>
+
+        <!-- 3 หลัก -->
+        <div class="card-pro">
+            <div class="card-head">
+                <span class="card-badge">🎯 หมวดที่ 2 · เลขหน้า/ท้าย 3 ตัว</span>
+                <span class="card-meta">สุ่ม 4 ชุดไม่ซ้ำ · 2 หน้า + 2 ท้าย</span>
+            </div>
+
+            <div class="three-groups" id="display3">
+                <div class="three-group front">
+                    <div class="three-group-title">🔸 เลขหน้า 3 ตัว</div>
+                    <div class="three-pair">
+                        <span class="pair-label">ชุดที่ 1</span>
+                        <div class="digit-box digit-3">-</div>
+                        <div class="digit-box digit-3">-</div>
+                        <div class="digit-box digit-3">-</div>
+                    </div>
+                    <div class="three-pair">
+                        <span class="pair-label">ชุดที่ 2</span>
+                        <div class="digit-box digit-3">-</div>
+                        <div class="digit-box digit-3">-</div>
+                        <div class="digit-box digit-3">-</div>
+                    </div>
+                </div>
+
+                <div class="three-group last">
+                    <div class="three-group-title">🔹 เลขท้าย 3 ตัว</div>
+                    <div class="three-pair">
+                        <span class="pair-label">ชุดที่ 3</span>
+                        <div class="digit-box digit-3">-</div>
+                        <div class="digit-box digit-3">-</div>
+                        <div class="digit-box digit-3">-</div>
+                    </div>
+                    <div class="three-pair">
+                        <span class="pair-label">ชุดที่ 4</span>
+                        <div class="digit-box digit-3">-</div>
+                        <div class="digit-box digit-3">-</div>
+                        <div class="digit-box digit-3">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="action-row" style="margin-top:20px">
+                <button class="btn-pro btn-purple-glow" id="btn3" onclick="generate3Digits4Times()" style="width:100%;justify-content:center">
+                    ⚡ คำนวณและสุ่มเลข 3 หลัก (4 ครั้ง)
+                </button>
+            </div>
+            <div class="action-row">
+                <button class="btn-micro" onclick="copyResult('3')">📋 คัดลอก</button>
+            </div>
+        </div>
+
+        <!-- 2 หลัก -->
+        <div class="card-pro">
+            <div class="card-head">
+                <span class="card-badge">💰 หมวดที่ 3 · เลขท้าย 2 ตัว</span>
+                <span class="card-meta">สุ่ม 1 ชุด · ความถี่ 2 ตัวล่าง</span>
+            </div>
+            <div class="digit-display" id="display2">
+                <div class="digit-box digit-2">-</div>
+                <div class="digit-box digit-2">-</div>
+            </div>
+            <div class="action-row" style="margin-top:20px">
+                <button class="btn-pro btn-green-glow" id="btn2" onclick="generate2Digits()" style="width:100%;justify-content:center">
+                    ⚡ คำนวณและสุ่มเลข 2 หลัก
+                </button>
+            </div>
+            <div class="action-row">
+                <button class="btn-micro" onclick="copyResult('2')">📋 คัดลอก</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Bar -->
+    <div class="export-bar">
+        <button class="btn-pro" onclick="copyResult('all')">📋 คัดลอกทั้งหมด</button>
+        <button class="btn-pro" onclick="exportResults('txt')">📥 ดาวน์โหลด .txt</button>
+        <button class="btn-pro" onclick="exportResults('csv')">📊 ดาวน์โหลด .csv</button>
+        <button class="btn-pro" onclick="exportResults('json')">🔗 ดาวน์โหลด .json</button>
+        <button class="btn-pro" onclick="clearLastResultConfirm()" style="border-color:rgba(239,68,68,.4);color:#f87171">🗑️ ลบผลลัพธ์</button>
+    </div>
+
+    <!-- History Panel -->
+    <div class="panel">
+        <div class="panel-header" id="historyHeader">
+            <div class="panel-title">📜 ประวัติการสุ่ม <span style="color:var(--text-muted);font-weight:500">(<span id="historyCount">0</span> รายการ)</span></div>
+            <div style="display:flex;align-items:center;gap:8px">
+                <button class="btn-micro" id="clearHistoryBtn" style="border-color:rgba(239,68,68,.4);color:#f87171">ล้างประวัติ</button>
+                <span class="chevron" id="historyChevron" style="transition:transform .3s">▼</span>
+            </div>
+        </div>
+        <div class="panel-body" id="historyBody">
+            <div id="historyList"></div>
+        </div>
+    </div>
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="app-footer">
+    <strong>JackZaa AI</strong> · Statistical Lottery Engine · v2.0 Professional Edition
+    <div style="margin-top:4px;font-size:.75rem">ระบบจำลองเพื่อการศึกษาเท่านั้น · ไม่มีส่วนเกี่ยวข้องกับการพนัน</div>
+</footer>
+
+<!-- Toast Stack -->
+<div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
+
+<!-- Modal -->
+<div class="modal fade" id="modelModal" tabindex="-1" aria-labelledby="modelModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modelModalTitle">📊 รายละเอียดโมเดลความถี่รายหลัก</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="ปิด"></button>
+            </div>
+            <div class="modal-body" id="modelModalBody"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Libraries -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ============================================================
+   EMBEDDED DATA (56 งวด)
+   ============================================================ */
+const EMBEDDED_LOTTERY_CSV = `draw_date,first_prize,front_three_digits,last_three_digits,last_two_digits
+2010-03-01,215227,045998;369715;805435;842613;960407,089629;173911;250162;339169;546481;583223;807838;810875;855317;931770,97
+2010-03-16,364222,161324;471341;496778;772996;787267,095975;158648;198653;332371;418005;690308;752066;758127;858556;902436,97
+2010-04-01,959517,047571;076154;191813;372047;539618,041454;047396;317055;400489;476571;530319;779577;785513;887779;992897,22
+2010-04-16,211743,007384;499842;735054;754286;941434,017333;120753;250029;499541;587075;676618;786327;793484;834031;935400,96
+2010-05-02,360371,198906;477603;495075;603286;850653,012216;089856;316271;434046;513123;529368;541655;658575;726456;971537,06
+2010-05-16,480012,022922;149276;397364;486865;886942,002249;172623;307102;340683;523839;527497;583179;628147;854422;869261,12
+2010-06-01,444874,003690;081429;335969;418378;454783,096250;245280;250621;355929;371229;395789;754268;773743;800344;906405,81
+2010-06-16,500104,260941;350358;777902;864439;870674,040538;100804;181102;373481;551631;552329;790086;797690;810767;988011,73
+2010-07-01,480239,153891;338552;417257;468232;927635,100417;428294;447409;591687;623276;683005;752156;822357;888260;980816,68
+2010-07-16,180387,251922;452705;709572;809445;915006,085458;116354;208301;210516;260348;301093;417458;621969;667985;997663,34
+2010-08-01,210008,089453;220768;484505;764115;877126,085622;143357;383895;433041;447656;493511;816146;827778;964812;995580,10
+2010-08-16,911097,167432;190605;519877;651990;772041,036617;056348;204694;301904;410505;436970;523527;572586;967731;978040,64
+2010-09-01,354656,030494;084448;794459;841396;888140,049503;176051;285117;304996;340454;503406;678662;715064;881739;884516,11
+2010-09-16,017422,335355;522445;671244;701372;846774,016289;243891;283523;489012;588018;634202;653889;675685;724912;813645,66
+2010-10-01,488372,212083;251345;638475;656164;722517,006547;097463;126442;139486;576897;624232;755348;897671;937263;952874,02
+2010-10-16,621377,098622;245057;760942;764060;850821,252688;334773;348171;352743;648834;835298;868992;884333;924902;974904,42
+2010-11-01,191100,014092;342266;384509;463505;920120,108002;289298;403882;492052;493706;576384;645214;941806;979156;988635,59
+2010-11-16,813993,096835;104173;348227;579668;856098,056146;197390;319062;400996;439855;505101;510286;606668;740361;795973,43
+2010-12-01,181752,057062;221254;301500;351912;620379,089181;139529;155970;164204;269675;291852;416550;678645;690447;808420,09
+2010-12-16,334380,059875;093531;117487;119865;945771,182974;251200;282322;287015;304293;373867;777699;794342;871979;926215,24
+2010-12-30,884112,150586;313033;410306;678717;843180,073898;138708;213622;258842;308184;524628;532571;685159;719240;894672,49
+2011-01-16,281062,480104;550799;578585;879243;880649,058249;084144;148325;223231;325519;402469;503672;637830;691016;896396,23
+2011-02-01,610089,139062;203931;779625;831467;882706,101357;193020;345432;389485;451675;553853;556197;767800;858829;995140,55
+2011-02-16,481746,063782;462058;485114;537938;634112,198619;212013;261046;409274;504320;541940;603474;696213;876583;937246,27
+2011-03-01,656037,050761;101795;201514;458306;649068,017584;145990;351091;452973;478044;525564;707597;709515;876405;980629,97
+2011-03-16,593331,620475;678279;727509;957215;963872,056925;092029;195315;368250;376977;396696;658310;814158;873666;989882,96
+2011-04-01,814931,486891;607820;721802;740544;973021,031320;168212;193612;227429;274608;441801;592324;629119;954851;961542,01
+2011-04-16,825988,348938;529248;539050;599386;770053,038955;265427;308109;394265;514717;656621;719914;806926;904446;978719,44
+2011-05-02,054136,033306;217538;409744;761418;990228,030783;064262;114165;190891;355917;468141;511365;533529;677530;961341,85
+2011-05-16,406417,300724;791841;798813;927599;933275,009951;139969;153588;242456;289025;463146;561699;643857;751640;757482,05
+2011-06-01,562370,099772;161001;195474;971173;984513,021916;083917;165077;280709;533764;570994;586177;753523;866945;950811,46
+2011-06-16,351276,331377;372404;424365;568952;710475,106300;139336;155858;283521;331544;358070;675429;808331;827715;934531,88
+2011-07-01,622953,123805;187879;413877;741786;814010,012753;209986;256891;315066;482239;505309;507924;678737;765462;852945,51
+2011-07-16,116556,104802;238665;773320;850793;883206,273287;372065;386125;583193;626953;644482;692188;830801;943698;954324,12
+2011-08-01,218756,300678;325341;403945;411013;654649,223566;317596;490658;616010;630212;676773;804687;809925;862198;946307,12
+2011-08-16,536960,239782;715412;921964;973756;999204,079193;113858;495601;539201;563549;572829;659615;719866;736436;765626,62
+2011-09-01,724533,200700;571134;694542;931425;940708,038084;106650;202396;377570;387546;435090;543476;766592;856995;931787,85
+2011-09-16,731198,601312;677995;683600;725259;802980,238733;306003;439149;457498;607253;646884;657043;735700;783703;860292,28
+2011-10-01,511052,115296;135655;272895;436327;719119,055024;096165;196154;229586;681975;748295;749916;780560;816144;983708,15
+2011-10-16,955756,103502;177029;228579;460813;962089,058546;266554;318897;363378;396052;405141;544316;593884;678125;944679,83
+2011-11-01,805540,106185;306931;331351;898586;914795,130738;338033;376904;500385;663923;737872;787672;814437;863495;956871,54
+2011-11-16,997777,027748;285304;518836;752950;845496,061084;144033;162750;182065;215770;307707;377865;666153;726631;746712,57
+2011-12-01,408147,157594;369725;505194;759280;946500,064631;187637;441094;532262;591604;729644;829223;837306;916471;978274,02
+2011-12-16,884178,021880;269585;306099;862685;967456,045158;063305;270878;299247;348442;613174;643365;685815;887363;887534,21
+2011-12-30,526402,224304;234593;370101;626135;676686,147519;162161;350103;375889;388649;431056;523279;866130;892539;897729,65
+2012-01-16,451445,213372;471036;542908;912778;994777,417549;643462;644350;733853;741116;763376;811783;931113;981248;981951,81
+2012-02-01,320605,382917;656079;693587;732718;930227,041168;079976;101374;254426;374888;438887;678543;737431;744222;944934,32
+2012-02-16,648684,260928;319675;432305;680340;739190,098637;142064;222859;261665;286961;287054;387292;515591;531402;660837,18
+2012-03-01,222518,112810;173506;464801;758152;803142,060797;082729;385506;407360;426445;515654;538835;541416;818283;950723,79
+2012-03-16,607064,226110;297879;575154;702982;959731,055354;224291;255702;359645;498473;513937;576033;665364;776538;907392,08
+2012-04-01,257562,173402;189468;219517;233360;305949,108799;143430;220969;337127;451460;533338;576483;718001;882212;992661,69
+2012-04-16,583470,372828;430239;515049;606377;806245,061987;110514;168758;321304;413044;451119;517738;559408;836600;952954,62
+2012-05-02,889501,042376;221008;560676;590744;738125,330029;383215;392383;396907;428619;515325;563739;610591;760914;860501,29
+2012-05-16,814418,233030;264585;458845;491760;703878,127033;214369;478657;548224;623441;735411;791337;937711;957359;958087,31
+2012-06-01,882727,185177;377222;386831;472605;966326,334294;444103;543337;659371;724500;753132;757663;937735;944226;958586,38
+2012-06-16,159373,206112;438124;546149;748249;835739,009662;089200;283482;483012;586676;667483;765137;773736;912261;966651,51
+2012-07-01,915900,002575;260757;391610;408923;691388,033919;062266;355485;511746;513806;537024;664698;807223;845154;880174,68`;
+
+/* ============================================================
+   MODULE: CONSTANTS
+   ============================================================ */
+const CFG = {
+    STORAGE_MODEL: 'jackzaa_model_v2',
+    STORAGE_HISTORY: 'jackzaa_history_v1',
+    STORAGE_LAST: 'jackzaa_last_v1',
+    MAX_HISTORY: 20,
+    MAX_TOASTS: 3,
+    ANIM_INTERVAL: 45,
+    ANIM_DURATION_6: 700,
+    ANIM_DURATION_3: 700,
+    ANIM_DURATION_2: 600,
+};
+
+/* ============================================================
+   MODULE: STATE
+   ============================================================ */
+const state = {
+    weightModel: null,
+    modelMeta: null,
+    lastResult: { six: null, three: null, two: null },
+    isAnimating: false,
+    historyOpen: false,
+};
+
+/* ============================================================
+   MODULE: TOAST
+   ============================================================ */
+const Toast = {
+    stack: null,
+    init(){ this.stack = document.getElementById('toastStack'); },
+    show(msg, type = 'success'){
+        if(!this.stack) return;
+        while(this.stack.children.length >= CFG.MAX_TOASTS){
+            this.stack.firstChild.remove();
+        }
+        const icons = { success:'✓', info:'ℹ', error:'✕' };
+        const t = document.createElement('div');
+        t.className = `toast-pro ${type}`;
+        t.innerHTML = `<span style="font-size:1.1em;font-weight:700">${icons[type]||'ℹ'}</span><span>${msg}</span>`;
+        this.stack.appendChild(t);
+        setTimeout(()=>{
+            t.style.transition = 'opacity .3s, transform .3s';
+            t.style.opacity = '0';
+            t.style.transform = 'translateX(40px)';
+            setTimeout(()=>t.remove(), 300);
+        }, 2500);
+    }
+};
+
+/* ============================================================
+   MODULE: STATS ENGINE
+   ============================================================ */
+const Stats = {
+    extractNumbers(text){
+        const tokens = text.match(/\d+/g) || [];
+        const six=[], three=[], two=[];
+        tokens.forEach(t=>{
+            if(t.length===6) six.push(t);
+            else if(t.length===3) three.push(t);
+            else if(t.length===2) two.push(t);
+        });
+        return {six, three, two};
+    },
+    buildWeights(numbers, positions){
+        if(!numbers || numbers.length === 0) return null;
+        const w = Array.from({length:positions}, ()=>Array(10).fill(1));
+        numbers.forEach(numStr=>{
+            for(let p=0;p<positions;p++){
+                const d = parseInt(numStr[p],10);
+                if(!isNaN(d)) w[p][d]++;
+            }
+        });
+        return w;
+    },
+    buildInitialModel(){
+        const nums = this.extractNumbers(EMBEDDED_LOTTERY_CSV);
+        const w6 = this.buildWeights(nums.six, 6);
+        const w3 = this.buildWeights(nums.three, 3);
+        const w2 = this.buildWeights(nums.two, 2);
+        state.weightModel = {
+            sixDigits: w6 || Array.from({length:6},()=>Array(10).fill(1)),
+            threeDigits: w3 || Array.from({length:3},()=>Array(10).fill(1)),
+            twoDigits: w2 || Array.from({length:2},()=>Array(10).fill(1))
+        };
+        state.modelMeta = {
+            source:'embedded',
+            sampleCount:{six:nums.six.length, three:nums.three.length, two:nums.two.length},
+            uploadedAt:null
+        };
+    },
+    weightedRandom(weights){
+        const total = weights.reduce((a,w)=>a+w,0);
+        let r = Math.random() * total;
+        for(let i=0;i<weights.length;i++){
+            if(r < weights[i]) return i.toString();
+            r -= weights[i];
+        }
+        return "9";
+    },
+    getHotCold(weights){
+        // คืน { hot: [indexes], cold: [indexes] }
+        const arr = weights.map((w,i)=>({i, w}));
+        const sorted = [...arr].sort((a,b)=>b.w - a.w);
+        return {
+            hot: sorted.slice(0,3),
+            cold: sorted.slice(-3).reverse()
+        };
+    }
+};
+
+/* ============================================================
+   MODULE: STORAGE
+   ============================================================ */
+const Store = {
+    saveModel(){
+        try{ localStorage.setItem(CFG.STORAGE_MODEL, JSON.stringify({
+            weightModel: state.weightModel, modelMeta: state.modelMeta
+        })); }catch(e){}
+    },
+    loadModel(){
+        try{
+            const raw = localStorage.getItem(CFG.STORAGE_MODEL);
+            if(!raw) return false;
+            const d = JSON.parse(raw);
+            if(d.weightModel && d.modelMeta){
+                state.weightModel = d.weightModel;
+                state.modelMeta = d.modelMeta;
+                return true;
+            }
+        }catch(e){}
+        return false;
+    },
+    saveLast(){
+        try{ localStorage.setItem(CFG.STORAGE_LAST, JSON.stringify(state.lastResult)); }catch(e){}
+    },
+    loadLast(){
+        try{
+            const raw = localStorage.getItem(CFG.STORAGE_LAST);
+            if(!raw) return false;
+            const d = JSON.parse(raw);
+            if(d && (d.six || d.three || d.two)){
+                state.lastResult = {
+                    six: d.six || null,
+                    three: Array.isArray(d.three) ? d.three : null,
+                    two: d.two || null
+                };
+                return true;
+            }
+        }catch(e){}
+        return false;
+    },
+    saveHistory(arr){
+        try{ localStorage.setItem(CFG.STORAGE_HISTORY, JSON.stringify(arr)); }catch(e){}
+    },
+    loadHistory(){
+        try{
+            const raw = localStorage.getItem(CFG.STORAGE_HISTORY);
+            if(!raw) return [];
+            const arr = JSON.parse(raw);
+            return Array.isArray(arr) ? arr : [];
+        }catch(e){ return []; }
+    }
+};
+
+/* ============================================================
+   MODULE: ANIMATOR
+   ============================================================ */
+const Animator = {
+    animate(selector, finalDigits, duration){
+        return new Promise(resolve => {
+            const boxes = document.querySelectorAll(selector);
+            if(boxes.length === 0){ resolve(); return; }
+            boxes.forEach(b => b.classList.remove('settled'));
+            let elapsed = 0;
+            const timer = setInterval(()=>{
+                boxes.forEach(b => b.textContent = Math.floor(Math.random()*10));
+                elapsed += CFG.ANIM_INTERVAL;
+                if(elapsed >= duration){
+                    clearInterval(timer);
+                    boxes.forEach((b,i)=>{
+                        b.textContent = finalDigits[i] ?? "-";
+                        b.classList.add('settled');
+                    });
+                    resolve();
+                }
+            }, CFG.ANIM_INTERVAL);
+        });
+    }
+};
+
+/* ============================================================
+   MODULE: UI CONTROLLER
+   ============================================================ */
+const UI = {
+    setAnimating(flag){
+        state.isAnimating = flag;
+        ['autoSpinBtn','btn6','btn3','btn2'].forEach(id=>{
+            const b = document.getElementById(id);
+            if(b) b.disabled = flag;
+        });
+        document.querySelectorAll('.btn-micro, .btn-pro').forEach(b=>{
+            if(b.id !== 'clearHistoryBtn') b.disabled = flag;
+        });
+        const auto = document.getElementById('autoSpinBtn');
+        if(auto){
+            if(flag){
+                auto.innerHTML = '<span class="spinner"></span> กำลังสุ่ม...';
+            }else{
+                auto.innerHTML = '🎲 สุ่มทั้งหมด (6 หลัก + 3 หลัก ×4 + 2 หลัก)';
+            }
+        }
+    },
+    updateStatusBadge(){
+        const el = document.getElementById('dataStatusBadge');
+        if(!el || !state.modelMeta) return;
+        const s = state.modelMeta.sampleCount;
+        if(state.modelMeta.source === 'embedded'){
+            el.className = 'status-pill';
+            el.innerHTML = `<span class="dot"></span> สถิติฝังในไฟล์ (${s.six} งวด)`;
+        }else if(state.modelMeta.source === 'upload'){
+            el.className = 'status-pill upload';
+            el.innerHTML = `<span class="dot"></span> อัปเดตแล้ว (6:${s.six} · 3:${s.three} · 2:${s.two})`;
+        }else{
+            el.className = 'status-pill';
+            el.innerHTML = `<span class="dot"></span> ฐานข้อมูลมาตรฐาน 10 ปี`;
+        }
+    },
+    restoreLastToDOM(){
+        document.querySelectorAll('#display6 .digit-6, #display2 .digit-2, #display3 .digit-3')
+            .forEach(b => { b.textContent = '-'; b.classList.remove('settled'); });
+        if(state.lastResult.six && state.lastResult.six.length === 6){
+            const boxes = document.querySelectorAll('#display6 .digit-6');
+            state.lastResult.six.split('').forEach((d,i)=>{ if(boxes[i]) boxes[i].textContent = d; });
+        }
+        if(Array.isArray(state.lastResult.three) && state.lastResult.three.length === 4){
+            const flat = state.lastResult.three.join('').split('');
+            const boxes = document.querySelectorAll('#display3 .digit-3');
+            if(flat.length === boxes.length){
+                flat.forEach((d,i)=>{ boxes[i].textContent = d; });
+            }
+        }
+        if(state.lastResult.two && state.lastResult.two.length === 2){
+            const boxes = document.querySelectorAll('#display2 .digit-2');
+            state.lastResult.two.split('').forEach((d,i)=>{ if(boxes[i]) boxes[i].textContent = d; });
+        }
+    },
+    clearLastToDOM(){
+        document.querySelectorAll('#display6 .digit-6, #display2 .digit-2, #display3 .digit-3')
+            .forEach(b => { b.textContent = '-'; b.classList.remove('settled'); });
+    }
+};
+
+/* ============================================================
+   MODULE: HISTORY
+   ============================================================ */
+const History = {
+    add(scope, mode){
+        const entry = { timestamp: Date.now(), mode: mode || 'single' };
+        if(scope === '6' || scope === 'all'){ if(state.lastResult.six) entry.six = state.lastResult.six; }
+        if(scope === '3' || scope === 'all'){ if(state.lastResult.three) entry.three = state.lastResult.three; }
+        if(scope === '2' || scope === 'all'){ if(state.lastResult.two) entry.two = state.lastResult.two; }
+        const h = Store.loadHistory();
+        h.unshift(entry);
+        if(h.length > CFG.MAX_HISTORY) h.length = CFG.MAX_HISTORY;
+        Store.saveHistory(h);
+        this.render();
+    },
+    clear(){
+        if(!confirm('ต้องการล้างประวัติการสุ่มทั้งหมดหรือไม่?')) return;
+        localStorage.removeItem(CFG.STORAGE_HISTORY);
+        this.render();
+        Toast.show('ล้างประวัติเรียบร้อย', 'info');
+    },
+    render(){
+        const list = document.getElementById('historyList');
+        const count = document.getElementById('historyCount');
+        if(!list || !count) return;
+        const history = Store.loadHistory();
+        count.textContent = history.length;
+        if(history.length === 0){
+            list.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:24px;font-size:.9rem">ยังไม่มีประวัติการสุ่ม</div>';
+            return;
+        }
+        list.innerHTML = history.map((item, idx)=>{
+            const time = new Date(item.timestamp).toLocaleString('th-TH', {
+                year:'2-digit', month:'2-digit', day:'2-digit',
+                hour:'2-digit', minute:'2-digit', second:'2-digit'
+            });
+            const modeTag = item.mode === 'auto'
+                ? '<span class="history-tag auto">🎲 Auto-spin</span>'
+                : '<span class="history-tag single">🎯 แยกหมวด</span>';
+            let rows = '';
+            if(item.six){
+                rows += `<div class="history-row"><span class="history-tag">6 หลัก</span><span class="history-val c6">${item.six}</span></div>`;
+            }
+            if(item.three && item.three.length){
+                rows += `<div class="history-row">
+                    <span class="history-tag">หน้า 3 ตัว</span>
+                    <span class="history-val c3">${item.three.slice(0,2).join(' , ')}</span>
+                    <span class="history-tag">ท้าย 3 ตัว</span>
+                    <span class="history-val c3">${item.three.slice(2,4).join(' , ')}</span>
+                </div>`;
+            }
+            if(item.two){
+                rows += `<div class="history-row"><span class="history-tag">2 หลัก</span><span class="history-val c2">${item.two}</span></div>`;
+            }
+            return `<div class="history-item">
+                <div class="history-meta">
+                    <div class="history-time">🕐 ${time} ${modeTag}</div>
+                    <div class="history-actions">
+                        <button class="history-btn" onclick="History.copy(${idx})" title="คัดลอก">📋</button>
+                        <button class="history-btn" onclick="History.restore(${idx})" title="โหลดซ้ำ">🔄</button>
+                    </div>
+                </div>
+                ${rows}
+            </div>`;
+        }).join('');
+    },
+    copy(idx){
+        const item = Store.loadHistory()[idx];
+        if(!item) return;
+        const parts = [];
+        if(item.six) parts.push(`รางวัลที่ 1: ${item.six}`);
+        if(item.three){
+            parts.push(`เลขหน้า 3 ตัว: ${item.three.slice(0,2).join(' , ')}`);
+            parts.push(`เลขท้าย 3 ตัว: ${item.three.slice(2,4).join(' , ')}`);
+        }
+        if(item.two) parts.push(`เลขท้าย 2 ตัว: ${item.two}`);
+        this._copy(parts.join('\n'), 'คัดลอกจากประวัติแล้ว');
+    },
+    restore(idx){
+        const item = Store.loadHistory()[idx];
+        if(!item) return;
+        state.lastResult = {
+            six: item.six || null,
+            three: item.three || null,
+            two: item.two || null
+        };
+        UI.restoreLastToDOM();
+        Store.saveLast();
+        Toast.show('โหลดผลลัพธ์จากประวัติแล้ว', 'success');
+    },
+    _copy(text, msg){
+        if(navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(text)
+                .then(()=>Toast.show(msg, 'success'))
+                .catch(()=>this._fallbackCopy(text, msg));
+        }else{
+            this._fallbackCopy(text, msg);
+        }
+    },
+    _fallbackCopy(text, msg){
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); Toast.show(msg, 'success'); }
+        catch(e){ Toast.show('คัดลอกไม่สำเร็จ', 'error'); }
+        document.body.removeChild(ta);
+    }
+};
+
+/* ============================================================
+   MODULE: GENERATOR
+   ============================================================ */
+const Generator = {
+    async six(skipHistory=false, skipSave=false){
+        if(state.isAnimating && !skipHistory) return;
+        if(!skipHistory) UI.setAnimating(true);
+        const r = [];
+        for(let p=0;p<6;p++) r.push(Stats.weightedRandom(state.weightModel.sixDigits[p]));
+        state.lastResult.six = r.join('');
+        await Animator.animate('#display6 .digit-6', r, CFG.ANIM_DURATION_6);
+        if(!skipSave) Store.saveLast();
+        if(!skipHistory){
+            History.add('6', 'single');
+            UI.setAnimating(false);
+        }
+    },
+    async three(skipHistory=false, skipSave=false){
+        if(state.isAnimating && !skipHistory) return;
+        if(!skipHistory) UI.setAnimating(true);
+        const set = new Set();
+        let safety = 0;
+        while(set.size < 4 && safety < 1000){
+            let s = "";
+            for(let p=0;p<3;p++) s += Stats.weightedRandom(state.weightModel.threeDigits[p]);
+            set.add(s); safety++;
+        }
+        const arr = Array.from(set);
+        state.lastResult.three = arr;
+        const flat = arr.join('').split('');
+        await Animator.animate('#display3 .digit-3', flat, CFG.ANIM_DURATION_3);
+        if(!skipSave) Store.saveLast();
+        if(!skipHistory){
+            History.add('3', 'single');
+            UI.setAnimating(false);
+        }
+    },
+    async two(skipHistory=false, skipSave=false){
+        if(state.isAnimating && !skipHistory) return;
+        if(!skipHistory) UI.setAnimating(true);
+        const r = [];
+        for(let p=0;p<2;p++) r.push(Stats.weightedRandom(state.weightModel.twoDigits[p]));
+        state.lastResult.two = r.join('');
+        await Animator.animate('#display2 .digit-2', r, CFG.ANIM_DURATION_2);
+        if(!skipSave) Store.saveLast();
+        if(!skipHistory){
+            History.add('2', 'single');
+            UI.setAnimating(false);
+        }
+    },
+    async all(){
+        if(state.isAnimating) return;
+        UI.setAnimating(true);
+        state.lastResult = { six:null, three:null, two:null };
+        await Promise.all([
+            this.six(true, true),
+            this.three(true, true),
+            this.two(true, true)
+        ]);
+        Store.saveLast();
+        History.add('all', 'auto');
+        UI.setAnimating(false);
+        Toast.show('สุ่มครบทั้ง 3 หมวดแล้ว!', 'success');
+    }
+};
+
+/* ============================================================
+   MODULE: EXPORTER
+   ============================================================ */
+const Exporter = {
+    buildContent(format){
+        const now = new Date();
+        const ts = now.toISOString().replace(/[:.]/g,'-').slice(0,19);
+        const r = state.lastResult;
+        if(!r.six && !r.three && !r.two) return null;
+
+        if(format === 'csv'){
+            let lines = ['เวลา,หมวด,ตัวเลข'];
+            if(r.six) lines.push(`${ts},6หลัก,${r.six}`);
+            if(r.three){
+                r.three.slice(0,2).forEach((v,i)=> lines.push(`${ts},เลขหน้า3ตัว ชุดที่${i+1},${v}`));
+                r.three.slice(2,4).forEach((v,i)=> lines.push(`${ts},เลขท้าย3ตัว ชุดที่${i+3},${v}`));
+            }
+            if(r.two) lines.push(`${ts},2หลัก,${r.two}`);
+            return { content:'\uFEFF'+lines.join('\n'), filename:`jackzaa-${ts}.csv`, mime:'text/csv;charset=utf-8' };
+        }
+        if(format === 'json'){
+            const obj = {
+                timestamp: now.toISOString(),
+                result: {
+                    sixDigits: r.six,
+                    threeDigits: r.three ? {
+                        front: r.three.slice(0,2),
+                        last: r.three.slice(2,4)
+                    } : null,
+                    twoDigits: r.two
+                },
+                source: state.modelMeta ? state.modelMeta.source : null
+            };
+            return { content:JSON.stringify(obj, null, 2), filename:`jackzaa-${ts}.json`, mime:'application/json' };
+        }
+        // txt
+        const lines = [
+            '=== JackZaa AI · ผลการสุ่ม ===',
+            'เวลา: ' + now.toLocaleString('th-TH'),
+            ''
+        ];
+        if(r.six) lines.push('รางวัลที่ 1 (6 หลัก): ' + r.six);
+        if(r.three){
+            lines.push('เลขหน้า 3 ตัว: ' + r.three.slice(0,2).join(' , '));
+            lines.push('เลขท้าย 3 ตัว: ' + r.three.slice(2,4).join(' , '));
+        }
+        if(r.two) lines.push('เลขท้าย 2 ตัว: ' + r.two);
+        lines.push('', 'Developed by JackZaa AI');
+        return { content:lines.join('\n'), filename:`jackzaa-${ts}.txt`, mime:'text/plain;charset=utf-8' };
+    },
+    download(format){
+        const built = this.buildContent(format);
+        if(!built){ Toast.show('ยังไม่มีผลลัพธ์ให้ดาวน์โหลด', 'info'); return; }
+        const blob = new Blob([built.content], {type:built.mime});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = built.filename;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(()=>URL.revokeObjectURL(url), 1000);
+        Toast.show('ดาวน์โหลดแล้ว: ' + built.filename, 'success');
+    }
+};
+
+/* ============================================================
+   PUBLIC HANDLERS (called from onclick)
+   ============================================================ */
+function autoSpinAll(){ Generator.all(); }
+function generate6Digits(){ Generator.six(); }
+function generate3Digits4Times(){ Generator.three(); }
+function generate2Digits(){ Generator.two(); }
+
+function copyResult(scope){
+    const r = state.lastResult;
+    let text = '';
+    if(scope === '6'){
+        if(!r.six) return Toast.show('ยังไม่ได้สุ่ม 6 หลัก', 'info');
+        text = r.six;
+    }else if(scope === '3'){
+        if(!r.three) return Toast.show('ยังไม่ได้สุ่ม 3 หลัก', 'info');
+        text = r.three.slice(0,2).join(' ') + ' / ' + r.three.slice(2,4).join(' ');
+    }else if(scope === '2'){
+        if(!r.two) return Toast.show('ยังไม่ได้สุ่ม 2 หลัก', 'info');
+        text = r.two;
+    }else if(scope === 'all'){
+        if(!r.six && !r.three && !r.two) return Toast.show('ยังไม่มีผลลัพธ์', 'info');
+        const parts = [];
+        if(r.six) parts.push(`รางวัลที่ 1: ${r.six}`);
+        if(r.three){
+            parts.push(`เลขหน้า 3 ตัว: ${r.three.slice(0,2).join(' , ')}`);
+            parts.push(`เลขท้าย 3 ตัว: ${r.three.slice(2,4).join(' , ')}`);
+        }
+        if(r.two) parts.push(`เลขท้าย 2 ตัว: ${r.two}`);
+        text = parts.join('\n');
+    }
+    History._copy(text, 'คัดลอกแล้ว');
+}
+
+function exportResults(format){ Exporter.download(format); }
+
+function clearLastResultConfirm(){
+    if(!state.lastResult.six && !state.lastResult.three && !state.lastResult.two){
+        Toast.show('ไม่มีผลลัพธ์ให้ลบ', 'info'); return;
+    }
+    if(!confirm('ต้องการลบผลลัพธ์ปัจจุบันหรือไม่?')) return;
+    state.lastResult = { six:null, three:null, two:null };
+    localStorage.removeItem(CFG.STORAGE_LAST);
+    UI.clearLastToDOM();
+    Toast.show('ลบผลลัพธ์เรียบร้อย', 'info');
+}
+
+function resetModel(){
+    if(!confirm('ต้องการรีเซ็ตโมเดลกลับเป็นสถิติที่ฝังในไฟล์หรือไม่?\n(สถิติที่อัปโหลดจะถูกลบ แต่ประวัติการสุ่มยังอยู่)')) return;
+    Stats.buildInitialModel();
+    localStorage.removeItem(CFG.STORAGE_MODEL);
+    state.lastResult = { six:null, three:null, two:null };
+    localStorage.removeItem(CFG.STORAGE_LAST);
+    UI.updateStatusBadge();
+    UI.clearLastToDOM();
+    History.render();
+    Toast.show('รีเซ็ตโมเดลเรียบร้อย', 'success');
+}
+
+/* ============================================================
+   MODEL MODAL
+   ============================================================ */
+function buildFreqTable(weights, labels){
+    const totals = weights.map(r=>r.reduce((a,b)=>a+b,0));
+    let html = '<table class="freq-table"><thead><tr><th>ตำแหน่ง</th>';
+    for(let d=0;d<=9;d++) html += `<th>${d}</th>`;
+    html += '<th>รวม</th></tr></thead><tbody>';
+    weights.forEach((row, pos)=>{
+        const total = totals[pos];
+        const maxVal = Math.max(...row);
+        html += `<tr><td style="color:var(--accent-blue);font-weight:600">${labels[pos]}</td>`;
+        row.forEach((val, d)=>{
+            const pct = total>0 ? ((val/total)*100).toFixed(1) : '0.0';
+            const barW = maxVal>0 ? (val/maxVal)*100 : 0;
+            const isMax = val === maxVal;
+            html += `<td class="freq-cell ${isMax?'max':''}">
+                <div style="font-weight:700">${val}</div>
+                <div style="color:var(--text-muted);font-size:.7rem">${pct}%</div>
+                <div class="freq-bar" style="width:${barW}%"></div>
+            </td>`;
+        });
+        html += `<td style="font-weight:700">${total}</td></tr>`;
+    });
+    html += '</tbody></table>';
+    return html;
+}
+
+function buildHotCold(weights, labels){
+    let html = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:20px">';
+    weights.forEach((row, pos)=>{
+        const {hot, cold} = Stats.getHotCold(row);
+        const hotStr = hot.map(x=>`<span style="color:#f59e0b;font-weight:700">${x.i}</span>`).join(' · ');
+        const coldStr = cold.map(x=>`<span style="color:#38bdf8;font-weight:700">${x.i}</span>`).join(' · ');
+        html += `<div style="background:rgba(15,23,42,.6);border:1px solid var(--border-subtle);border-radius:12px;padding:14px">
+            <div style="font-size:.75rem;color:var(--text-muted);margin-bottom:8px;font-weight:600">${labels[pos]}</div>
+            <div style="font-size:.85rem;margin-bottom:4px">🔥 ร้อน: ${hotStr}</div>
+            <div style="font-size:.85rem">❄️ เย็น: ${coldStr}</div>
+        </div>`;
+    });
+    html += '</div>';
+    return html;
+}
+
+function showModelDetails(){
+    const body = document.getElementById('modelModalBody');
+    const s = state.modelMeta.sampleCount;
+    let sourceLabel;
+    if(state.modelMeta.source === 'embedded'){
+        sourceLabel = `สถิติที่ฝังในไฟล์ (${s.six} งวด)`;
+    }else if(state.modelMeta.source === 'default'){
+        sourceLabel = 'ค่าเริ่มต้น (สถิติมาตรฐาน 10 ปี)';
+    }else{
+        sourceLabel = 'ไฟล์ที่อัปโหลด';
+    }
+
+    let html = `<div class="alert" style="background:rgba(30,41,59,.6);border:1px solid var(--border-subtle);color:var(--text-primary);border-radius:12px;padding:16px;margin-bottom:20px">
+        <div style="margin-bottom:4px"><strong>แหล่งที่มา:</strong> ${sourceLabel}</div>`;
+    if(state.modelMeta.source === 'embedded' || state.modelMeta.source === 'upload'){
+        html += `<div style="margin-bottom:4px"><strong>จำนวนตัวอย่าง:</strong> 6 หลัก ${s.six} · 3 หลัก ${s.three} · 2 หลัก ${s.two}</div>`;
+    }
+    if(state.modelMeta.source === 'upload' && state.modelMeta.uploadedAt){
+        html += `<div style="margin-bottom:4px"><strong>อัปโหลดเมื่อ:</strong> ${new Date(state.modelMeta.uploadedAt).toLocaleString('th-TH')}</div>`;
+    }
+    html += `<div style="color:var(--text-muted);font-size:.85rem;margin-top:8px">ความถี่คำนวณด้วย Laplace smoothing (+1 ต่อช่อง) เพื่อป้องกันน้ำหนักเป็นศูนย์</div></div>`;
+
+    html += '<h6 style="color:var(--accent-blue);font-weight:700;margin:20px 0 12px">🔵 หมวด 6 หลัก · รางวัลที่ 1</h6>';
+    html += buildHotCold(state.weightModel.sixDigits, ['แสน','หมื่น','พัน','ร้อย','สิบ','หน่วย']);
+    html += buildFreqTable(state.weightModel.sixDigits, ['หลักแสน','หลักหมื่น','หลักพัน','หลักร้อย','หลักสิบ','หลักหน่วย']);
+
+    html += '<h6 style="color:var(--accent-purple);font-weight:700;margin:20px 0 12px">🟣 หมวด 3 หลัก · เลขหน้า/ท้าย</h6>';
+    html += buildHotCold(state.weightModel.threeDigits, ['ร้อย','สิบ','หน่วย']);
+    html += buildFreqTable(state.weightModel.threeDigits, ['หลักร้อย','หลักสิบ','หลักหน่วย']);
+
+    html += '<h6 style="color:var(--accent-green);font-weight:700;margin:20px 0 12px">🟢 หมวด 2 หลัก · เลขท้าย 2 ตัว</h6>';
+    html += buildHotCold(state.weightModel.twoDigits, ['สิบ','หน่วย']);
+    html += buildFreqTable(state.weightModel.twoDigits, ['หลักสิบ','หลักหน่วย']);
+
+    body.innerHTML = html;
+    const modal = new bootstrap.Modal(document.getElementById('modelModal'));
+    modal.show();
+}
+
+/* ============================================================
+   FILE UPLOAD
+   ============================================================ */
+function applyUploadedNumbers(nums){
+    const {six, three, two} = nums;
+    if(six.length===0 && three.length===0 && two.length===0){
+        Toast.show('ไม่พบตัวเลข 6/3/2 หลัก ในไฟล์', 'error');
+        return false;
+    }
+    let updated = false;
+    if(six.length>0){ const w=Stats.buildWeights(six,6); if(w){state.weightModel.sixDigits=w; updated=true;} }
+    if(three.length>0){ const w=Stats.buildWeights(three,3); if(w){state.weightModel.threeDigits=w; updated=true;} }
+    if(two.length>0){ const w=Stats.buildWeights(two,2); if(w){state.weightModel.twoDigits=w; updated=true;} }
+    if(!updated) return false;
+
+    state.modelMeta = {
+        source:'upload',
+        sampleCount:{six:six.length, three:three.length, two:two.length},
+        uploadedAt:new Date().toISOString()
+    };
+    Store.saveModel();
+    UI.updateStatusBadge();
+    state.lastResult = { six:null, three:null, two:null };
+    localStorage.removeItem(CFG.STORAGE_LAST);
+    UI.clearLastToDOM();
+
+    const warns = [];
+    if(six.length>0 && six.length<30) warns.push(`6 หลักมีเพียง ${six.length} งวด (แนะนำ ≥ 100)`);
+    if(three.length>0 && three.length<100) warns.push(`3 หลักมีเพียง ${three.length} ชุด (แนะนำ ≥ 300)`);
+    if(two.length>0 && two.length<30) warns.push(`2 หลักมีเพียง ${two.length} งวด (แนะนำ ≥ 100)`);
+
+    Toast.show(`อัปโหลดสำเร็จ · 6:${six.length} · 3:${three.length} · 2:${two.length}`, 'success');
+    if(warns.length > 0){
+        setTimeout(()=>Toast.show('⚠ ' + warns[0], 'info'), 600);
+    }
+    return true;
+}
+
+function handleFile(file){
+    // ตรวจขนาดไฟล์ (สูงสุด 50MB)
+    if(file.size > 50 * 1024 * 1024){
+        Toast.show('ไฟล์ใหญ่เกิน 50MB', 'error');
+        return;
+    }
+    const ext = file.name.split('.').pop().toLowerCase();
+    if(ext === 'xlsx' || ext === 'xls'){
+        const reader = new FileReader();
+        reader.onload = function(e){
+            try{
+                const data = new Uint8Array(e.target.result);
+                const wb = XLSX.read(data, {type:'array'});
+                let allText = '';
+                wb.SheetNames.forEach(name=>{
+                    allText += XLSX.utils.sheet_to_csv(wb.Sheets[name]) + '\n';
+                });
+                applyUploadedNumbers(Stats.extractNumbers(allText));
+            }catch(err){
+                Toast.show('อ่าน Excel ไม่สำเร็จ', 'error');
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    }else{
+        const reader = new FileReader();
+        reader.onload = function(e){
+            applyUploadedNumbers(Stats.extractNumbers(e.target.result));
+        };
+        reader.readAsText(file, 'UTF-8');
+    }
+}
+
+/* ============================================================
+   KEYBOARD SHORTCUTS
+   ============================================================ */
+document.addEventListener('keydown', function(e){
+    if(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 's'){
+        e.preventDefault();
+        if(!state.isAnimating) autoSpinAll();
+    }
+    if(e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'c'){
+        e.preventDefault();
+        copyResult('all');
+    }
+    if(e.key === 'Escape'){
+        const modalEl = document.getElementById('modelModal');
+        if(modalEl && modalEl.classList.contains('show')){
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            if(modal) modal.hide();
+        }
+    }
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+(function init(){
+    Toast.init();
+
+    // Load model
+    if(Store.loadModel()){
+        UI.updateStatusBadge();
+    }else{
+        Stats.buildInitialModel();
+        UI.updateStatusBadge();
+    }
+
+    // Load last result
+    if(Store.loadLast()){
+        UI.restoreLastToDOM();
+    }
+
+    // Render history
+    History.render();
+
+    // History header click (event delegation)
+    const header = document.getElementById('historyHeader');
+    const clearBtn = document.getElementById('clearHistoryBtn');
+    if(header){
+        header.addEventListener('click', function(e){
+            if(e.target.closest('#clearHistoryBtn')) return;
+            state.historyOpen = !state.historyOpen;
+            document.getElementById('historyBody').classList.toggle('open', state.historyOpen);
+            document.getElementById('historyChevron').style.transform =
+                state.historyOpen ? 'rotate(180deg)' : 'rotate(0)';
+        });
+    }
+    if(clearBtn){
+        clearBtn.addEventListener('click', function(e){
+            e.stopPropagation();
+            History.clear();
+        });
+    }
+
+    // File upload
+    document.getElementById('fileUpload').addEventListener('change', function(e){
+        const file = e.target.files[0];
+        if(!file) return;
+        handleFile(file);
+        e.target.value = '';
+    });
+
+    // Modal backdrop click
+    const modalEl = document.getElementById('modelModal');
+    if(modalEl){
+        modalEl.addEventListener('click', function(e){
+            if(e.target === this){
+                const modal = bootstrap.Modal.getInstance(this);
+                if(modal) modal.hide();
+            }
+        });
+    }
+})();
+</script>
+</body>
+</html>
