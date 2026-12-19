@@ -23,72 +23,49 @@
     --bg-card-solid:#1e293b;
     --border-subtle:rgba(148,163,184,.15);
     --border-strong:rgba(148,163,184,.3);
-
     --text-primary:#f8fafc;
     --text-secondary:#94a3b8;
     --text-muted:#64748b;
-
     --accent-blue:#38bdf8;
     --accent-purple:#a855f7;
     --accent-green:#10b981;
     --accent-gold:#f59e0b;
     --accent-red:#ef4444;
-
     --radius-sm:8px;
     --radius-md:12px;
     --radius-lg:16px;
     --radius-xl:24px;
-
     --shadow-sm:0 2px 8px rgba(0,0,0,.25);
     --shadow-md:0 8px 24px rgba(0,0,0,.35);
     --shadow-lg:0 20px 50px rgba(0,0,0,.45);
     --shadow-glow-blue:0 0 24px rgba(56,189,248,.25);
     --shadow-glow-purple:0 0 24px rgba(168,85,247,.25);
     --shadow-glow-green:0 0 24px rgba(16,185,129,.25);
-
     --ease-out:cubic-bezier(.16,1,.3,1);
     --ease-spring:cubic-bezier(.34,1.56,.64,1);
 }
 
-/* ============================================================
-   RESET & BASE
-   ============================================================ */
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{
     font-family:'Prompt',system-ui,-apple-system,sans-serif;
-    background:var(--bg-base);
-    color:var(--text-primary);
-    min-height:100vh;
-    display:flex;flex-direction:column;
-    line-height:1.6;
-    overflow-x:hidden;
-    position:relative;
+    background:var(--bg-base);color:var(--text-primary);
+    min-height:100vh;display:flex;flex-direction:column;
+    line-height:1.6;overflow-x:hidden;position:relative;
 }
-
-/* Ambient background glow */
 body::before{
-    content:'';
-    position:fixed;inset:0;
+    content:'';position:fixed;inset:0;
     background:
         radial-gradient(circle at 15% 10%, rgba(56,189,248,.08), transparent 40%),
         radial-gradient(circle at 85% 20%, rgba(168,85,247,.08), transparent 40%),
         radial-gradient(circle at 50% 90%, rgba(16,185,129,.06), transparent 50%);
     pointer-events:none;z-index:0;
 }
-
-/* ============================================================
-   TYPOGRAPHY
-   ============================================================ */
 .mono{font-family:'JetBrains Mono',monospace;font-feature-settings:'tnum'}
 
-/* ============================================================
-   STICKY HEADER
-   ============================================================ */
 .app-header{
     position:sticky;top:0;z-index:100;
-    background:rgba(10,15,28,.85);
-    backdrop-filter:blur(16px);
+    background:rgba(10,15,28,.85);backdrop-filter:blur(16px);
     -webkit-backdrop-filter:blur(16px);
     border-bottom:1px solid var(--border-subtle);
 }
@@ -96,10 +73,7 @@ body::before{
     max-width:1240px;margin:0 auto;padding:14px 20px;
     display:flex;align-items:center;justify-content:space-between;gap:16px;
 }
-.brand{
-    display:flex;align-items:center;gap:10px;
-    text-decoration:none;color:var(--text-primary);
-}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text-primary)}
 .brand-logo{
     width:36px;height:36px;border-radius:10px;
     background:linear-gradient(135deg,var(--accent-blue),var(--accent-purple));
@@ -111,175 +85,97 @@ body::before{
 .brand-sub{font-size:.75rem;color:var(--text-muted);font-weight:400}
 .header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
-/* ============================================================
-   BUTTONS
-   ============================================================ */
 .btn-pro{
     font-family:inherit;font-weight:600;font-size:.85rem;
     padding:8px 16px;border-radius:999px;cursor:pointer;
     border:1px solid var(--border-strong);
     background:rgba(30,41,59,.6);color:var(--text-primary);
     transition:all .2s var(--ease-out);
-    display:inline-flex;align-items:center;gap:6px;
-    white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
 }
 .btn-pro:hover{background:rgba(51,65,85,.9);border-color:var(--accent-blue);transform:translateY(-1px)}
 .btn-pro:active{transform:translateY(0)}
 .btn-pro:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .btn-pro:focus-visible{outline:2px solid var(--accent-blue);outline-offset:2px}
 
-.btn-primary-glow{
-    background:linear-gradient(135deg,#0284c7,#38bdf8);
-    border:none;color:#fff;font-weight:700;
-    box-shadow:var(--shadow-glow-blue);
-}
+.btn-primary-glow{background:linear-gradient(135deg,#0284c7,#38bdf8);border:none;color:#fff;font-weight:700;box-shadow:var(--shadow-glow-blue)}
 .btn-primary-glow:hover{background:linear-gradient(135deg,#0369a1,#0284c7);box-shadow:0 0 32px rgba(56,189,248,.4)}
-
-.btn-purple-glow{
-    background:linear-gradient(135deg,#7e22ce,#a855f7);
-    border:none;color:#fff;font-weight:700;
-    box-shadow:var(--shadow-glow-purple);
-}
+.btn-purple-glow{background:linear-gradient(135deg,#7e22ce,#a855f7);border:none;color:#fff;font-weight:700;box-shadow:var(--shadow-glow-purple)}
 .btn-purple-glow:hover{background:linear-gradient(135deg,#6b21a8,#7e22ce);box-shadow:0 0 32px rgba(168,85,247,.4)}
-
-.btn-green-glow{
-    background:linear-gradient(135deg,#059669,#10b981);
-    border:none;color:#fff;font-weight:700;
-    box-shadow:var(--shadow-glow-green);
-}
+.btn-green-glow{background:linear-gradient(135deg,#059669,#10b981);border:none;color:#fff;font-weight:700;box-shadow:var(--shadow-glow-green)}
 .btn-green-glow:hover{background:linear-gradient(135deg,#047857,#059669);box-shadow:0 0 32px rgba(16,185,129,.4)}
-
-.btn-gold-glow{
-    background:linear-gradient(135deg,#b45309,#f59e0b);
-    border:none;color:#fff;font-weight:700;
-    box-shadow:0 0 24px rgba(245,158,11,.3);
-    font-size:1rem;padding:14px 32px;
-}
+.btn-gold-glow{background:linear-gradient(135deg,#b45309,#f59e0b);border:none;color:#fff;font-weight:700;box-shadow:0 0 24px rgba(245,158,11,.3);font-size:1rem;padding:14px 32px}
 .btn-gold-glow:hover{background:linear-gradient(135deg,#92400e,#d97706);box-shadow:0 0 40px rgba(245,158,11,.5);transform:translateY(-2px)}
 
-/* ============================================================
-   MAIN LAYOUT
-   ============================================================ */
-.app-main{
-    flex:1;
-    max-width:1240px;width:100%;margin:0 auto;
-    padding:40px 20px 60px;
-    position:relative;z-index:1;
-}
-
-/* Hero */
+.app-main{flex:1;max-width:1240px;width:100%;margin:0 auto;padding:40px 20px 60px;position:relative;z-index:1}
 .hero{text-align:center;margin-bottom:40px}
 .hero h1{
-    font-size:clamp(1.75rem,4vw,2.5rem);
-    font-weight:800;letter-spacing:-.02em;
+    font-size:clamp(1.75rem,4vw,2.5rem);font-weight:800;letter-spacing:-.02em;
     background:linear-gradient(135deg,#f8fafc 0%,#38bdf8 50%,#a855f7 100%);
     -webkit-background-clip:text;background-clip:text;
-    -webkit-text-fill-color:transparent;
-    margin-bottom:8px;
+    -webkit-text-fill-color:transparent;margin-bottom:8px;
 }
 .hero p{color:var(--text-secondary);font-size:.95rem;max-width:640px;margin:0 auto 24px}
-
-/* Status strip */
 .status-strip{
     display:inline-flex;flex-wrap:wrap;justify-content:center;
-    align-items:center;gap:8px;
-    background:rgba(30,41,59,.7);
-    border:1px solid var(--border-subtle);
-    border-radius:999px;padding:8px 12px;
+    align-items:center;gap:8px;background:rgba(30,41,59,.7);
+    border:1px solid var(--border-subtle);border-radius:999px;padding:8px 12px;
     backdrop-filter:blur(8px);
 }
 .status-pill{
     display:inline-flex;align-items:center;gap:6px;
     font-size:.8rem;font-weight:600;padding:4px 12px;
-    border-radius:999px;
-    background:rgba(16,185,129,.15);
-    color:#34d399;
+    border-radius:999px;background:rgba(16,185,129,.15);color:#34d399;
     border:1px solid rgba(16,185,129,.3);
 }
 .status-pill.upload{background:rgba(56,189,248,.15);color:#38bdf8;border-color:rgba(56,189,248,.3)}
-.status-pill .dot{
-    width:6px;height:6px;border-radius:50%;
-    background:currentColor;animation:pulse 2s infinite;
-}
-@keyframes pulse{
-    0%,100%{opacity:1}
-    50%{opacity:.4}
-}
-
-/* Auto-spin CTA */
+.status-pill.loading{background:rgba(245,158,11,.15);color:#f59e0b;border-color:rgba(245,158,11,.3)}
+.status-pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 .cta-area{margin-top:24px;text-align:center}
 
-/* ============================================================
-   CARDS
-   ============================================================ */
 .grid{display:grid;gap:20px}
 .grid-main{grid-template-columns:1fr}
 @media(min-width:992px){
     .grid-main{grid-template-columns:1.4fr 1fr}
     .grid-main > .span-full{grid-column:1/-1}
 }
-@media(min-width:1200px){
-    .grid-main{grid-template-columns:1.6fr 1fr}
-}
+@media(min-width:1200px){.grid-main{grid-template-columns:1.6fr 1fr}}
 
 .card-pro{
-    background:var(--bg-card);
-    border:1px solid var(--border-subtle);
-    border-radius:var(--radius-xl);
-    padding:28px;
-    backdrop-filter:blur(12px);
-    -webkit-backdrop-filter:blur(12px);
-    box-shadow:var(--shadow-md);
-    transition:all .3s var(--ease-out);
+    background:var(--bg-card);border:1px solid var(--border-subtle);
+    border-radius:var(--radius-xl);padding:28px;
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    box-shadow:var(--shadow-md);transition:all .3s var(--ease-out);
     position:relative;overflow:hidden;
 }
 .card-pro::before{
-    content:'';
-    position:absolute;top:0;left:0;right:0;height:1px;
+    content:'';position:absolute;top:0;left:0;right:0;height:1px;
     background:linear-gradient(90deg,transparent,rgba(148,163,184,.3),transparent);
 }
-.card-pro:hover{
-    border-color:var(--border-strong);
-    box-shadow:var(--shadow-lg);
-}
+.card-pro:hover{border-color:var(--border-strong);box-shadow:var(--shadow-lg)}
 .card-pro.span-full{grid-column:1/-1}
-
-.card-head{
-    display:flex;justify-content:space-between;align-items:center;
-    flex-wrap:wrap;gap:10px;margin-bottom:20px;
-}
+.card-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:20px}
 .card-badge{
     display:inline-flex;align-items:center;gap:6px;
     font-size:.75rem;font-weight:600;letter-spacing:.02em;
     padding:4px 12px;border-radius:999px;
-    background:rgba(51,65,85,.8);
-    color:#cbd5e1;
-    text-transform:uppercase;
+    background:rgba(51,65,85,.8);color:#cbd5e1;text-transform:uppercase;
 }
 .card-meta{font-size:.8rem;color:var(--text-muted);font-weight:500}
 
-/* ============================================================
-   DIGIT BOXES
-   ============================================================ */
-.digit-display{
-    display:flex;justify-content:center;flex-wrap:wrap;
-    gap:8px;padding:8px 0;
-}
+.digit-display{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px 0}
 .digit-box{
     display:inline-flex;align-items:center;justify-content:center;
     font-family:'JetBrains Mono',monospace;
     font-weight:700;font-variant-numeric:tabular-nums;
     background:linear-gradient(145deg,rgba(15,23,42,.9),rgba(30,41,59,.9));
-    border:2px solid var(--accent-blue);
-    color:var(--accent-blue);
+    border:2px solid var(--accent-blue);color:var(--accent-blue);
     border-radius:var(--radius-md);
     box-shadow:0 0 20px rgba(56,189,248,.15),inset 0 0 10px rgba(56,189,248,.05);
-    transition:all .25s var(--ease-spring);
-    position:relative;
+    transition:all .25s var(--ease-spring);position:relative;
 }
-.digit-box.settled{
-    animation:settle .4s var(--ease-spring);
-}
+.digit-box.settled{animation:settle .4s var(--ease-spring)}
 @keyframes settle{
     0%{transform:scale(1)}
     50%{transform:scale(1.08);box-shadow:0 0 30px rgba(56,189,248,.4)}
@@ -291,15 +187,10 @@ body::before{
 .digit-2{width:72px;height:88px;font-size:2.6rem;border-color:var(--accent-green);color:#34d399;box-shadow:0 0 20px rgba(16,185,129,.15),inset 0 0 10px rgba(16,185,129,.05)}
 .digit-2.settled{box-shadow:0 0 30px rgba(16,185,129,.4)}
 
-/* 3-digit groups */
-.three-groups{
-    display:flex;justify-content:center;flex-wrap:wrap;gap:12px;
-}
+.three-groups{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}
 .three-group{
-    background:rgba(15,23,42,.6);
-    border:1px solid var(--border-subtle);
-    border-radius:var(--radius-lg);
-    padding:16px;min-width:220px;
+    background:rgba(15,23,42,.6);border:1px solid var(--border-subtle);
+    border-radius:var(--radius-lg);padding:16px;min-width:220px;
     flex:1;max-width:280px;
 }
 .three-group-title{
@@ -310,21 +201,11 @@ body::before{
 }
 .three-group.front .three-group-title{color:#c084fc}
 .three-group.last .three-group-title{color:#38bdf8}
-.three-pair{
-    display:flex;justify-content:center;align-items:center;
-    gap:8px;margin-bottom:8px;
-}
+.three-pair{display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:8px}
 .three-pair:last-child{margin-bottom:0}
-.pair-label{
-    font-size:.7rem;color:var(--text-muted);
-    min-width:52px;text-align:right;font-weight:500;
-}
+.pair-label{font-size:.7rem;color:var(--text-muted);min-width:52px;text-align:right;font-weight:500}
 
-/* Action row */
-.action-row{
-    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;
-    margin-top:14px;
-}
+.action-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
 .btn-micro{
     font-family:inherit;font-size:.75rem;font-weight:600;
     padding:5px 12px;border-radius:999px;
@@ -336,27 +217,17 @@ body::before{
 .btn-micro:hover{background:rgba(51,65,85,.9);color:var(--text-primary);border-color:var(--border-strong)}
 .btn-micro:disabled{opacity:.4;cursor:not-allowed}
 
-/* ============================================================
-   EXPORT BAR
-   ============================================================ */
 .export-bar{
     display:flex;flex-wrap:wrap;gap:10px;justify-content:center;
     margin-top:28px;padding:16px;
-    background:rgba(30,41,59,.4);
-    border:1px solid var(--border-subtle);
+    background:rgba(30,41,59,.4);border:1px solid var(--border-subtle);
     border-radius:var(--radius-lg);
 }
 
-/* ============================================================
-   COLLAPSE / HISTORY
-   ============================================================ */
 .panel{
-    margin-top:24px;
-    background:var(--bg-card);
-    border:1px solid var(--border-subtle);
-    border-radius:var(--radius-xl);
-    overflow:hidden;
-    backdrop-filter:blur(12px);
+    margin-top:24px;background:var(--bg-card);
+    border:1px solid var(--border-subtle);border-radius:var(--radius-xl);
+    overflow:hidden;backdrop-filter:blur(12px);
 }
 .panel-header{
     padding:18px 24px;cursor:pointer;
@@ -364,10 +235,7 @@ body::before{
     transition:background .2s;user-select:none;
 }
 .panel-header:hover{background:rgba(51,65,85,.4)}
-.panel-title{
-    font-weight:700;font-size:1rem;color:var(--accent-blue);
-    display:flex;align-items:center;gap:8px;
-}
+.panel-title{font-weight:700;font-size:1rem;color:var(--accent-blue);display:flex;align-items:center;gap:8px}
 .panel-body{
     max-height:0;overflow:hidden;
     transition:max-height .4s var(--ease-out),padding .4s var(--ease-out);
@@ -375,33 +243,23 @@ body::before{
 }
 .panel-body.open{max-height:2400px;padding:0 24px 24px}
 
-/* History item */
 .history-item{
-    background:rgba(15,23,42,.6);
-    border:1px solid var(--border-subtle);
-    border-radius:var(--radius-md);
-    padding:14px 16px;margin-bottom:10px;
-    transition:all .2s;
+    background:rgba(15,23,42,.6);border:1px solid var(--border-subtle);
+    border-radius:var(--radius-md);padding:14px 16px;margin-bottom:10px;transition:all .2s;
 }
 .history-item:hover{border-color:var(--border-strong);background:rgba(15,23,42,.8)}
-.history-meta{
-    display:flex;justify-content:space-between;align-items:center;
-    flex-wrap:wrap;gap:8px;margin-bottom:10px;
-}
+.history-meta{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
 .history-time{font-size:.75rem;color:var(--text-muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .history-tag{
-    font-size:.68rem;font-weight:700;padding:3px 10px;
-    border-radius:999px;text-transform:uppercase;letter-spacing:.04em;
+    font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:999px;
+    text-transform:uppercase;letter-spacing:.04em;
     background:rgba(51,65,85,.9);color:#cbd5e1;
 }
 .history-tag.auto{background:rgba(245,158,11,.2);color:#fbbf24}
 .history-tag.single{background:rgba(59,130,246,.2);color:#93c5fd}
 .history-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
 .history-row:last-child{margin-bottom:0}
-.history-val{
-    font-family:'JetBrains Mono',monospace;
-    font-weight:700;font-size:.9rem;letter-spacing:.04em;
-}
+.history-val{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.9rem;letter-spacing:.04em}
 .history-val.c6{color:var(--accent-blue)}
 .history-val.c3{color:var(--accent-purple)}
 .history-val.c2{color:var(--accent-green)}
@@ -413,27 +271,19 @@ body::before{
 }
 .history-btn:hover{background:var(--accent-blue);color:#0f172a}
 
-/* ============================================================
-   TOAST
-   ============================================================ */
 .toast-stack{
     position:fixed;bottom:24px;right:24px;z-index:9999;
     display:flex;flex-direction:column;gap:10px;
     pointer-events:none;max-width:calc(100vw - 48px);
 }
 .toast-pro{
-    background:rgba(30,41,59,.95);
-    border:1px solid var(--border-strong);
-    color:var(--text-primary);
-    padding:14px 18px;border-radius:var(--radius-md);
-    box-shadow:var(--shadow-lg);
-    backdrop-filter:blur(12px);
+    background:rgba(30,41,59,.95);border:1px solid var(--border-strong);
+    color:var(--text-primary);padding:14px 18px;border-radius:var(--radius-md);
+    box-shadow:var(--shadow-lg);backdrop-filter:blur(12px);
     font-size:.875rem;font-weight:500;
     display:flex;align-items:center;gap:10px;
     animation:toastIn .4s var(--ease-spring);
-    pointer-events:auto;
-    position:relative;overflow:hidden;
-    min-width:240px;
+    pointer-events:auto;position:relative;overflow:hidden;min-width:240px;
 }
 .toast-pro::after{
     content:'';position:absolute;bottom:0;left:0;height:2px;
@@ -445,51 +295,30 @@ body::before{
 .toast-pro.info{border-color:rgba(56,189,248,.5);color:#38bdf8}
 .toast-pro.error{border-color:rgba(239,68,68,.5);color:#f87171}
 
-/* ============================================================
-   SPINNER
-   ============================================================ */
 .spinner{
     display:inline-block;width:16px;height:16px;
-    border:2px solid rgba(255,255,255,.25);
-    border-top-color:#fff;border-radius:50%;
-    animation:spin .7s linear infinite;
-    vertical-align:middle;
+    border:2px solid rgba(255,255,255,.25);border-top-color:#fff;
+    border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;
 }
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ============================================================
-   FOOTER
-   ============================================================ */
 .app-footer{
-    padding:24px 20px;text-align:center;
-    color:var(--text-muted);font-size:.8rem;
-    border-top:1px solid var(--border-subtle);
+    padding:24px 20px;text-align:center;color:var(--text-muted);
+    font-size:.8rem;border-top:1px solid var(--border-subtle);
     background:rgba(10,15,28,.5);
 }
 .app-footer strong{color:var(--text-secondary);font-weight:600}
 
-/* ============================================================
-   MODAL OVERRIDE
-   ============================================================ */
-.modal-content{
-    background:var(--bg-card-solid)!important;
-    border:1px solid var(--border-strong)!important;
-    border-radius:var(--radius-xl)!important;
-}
+.modal-content{background:var(--bg-card-solid)!important;border:1px solid var(--border-strong)!important;border-radius:var(--radius-xl)!important}
 .modal-header{border-bottom:1px solid var(--border-subtle)!important}
 .modal-title{color:var(--accent-blue)!important;font-weight:700}
 .freq-table{width:100%;font-size:.8rem;border-collapse:collapse}
-.freq-table th,.freq-table td{
-    text-align:center;padding:6px;border:1px solid var(--border-subtle);
-}
+.freq-table th,.freq-table td{text-align:center;padding:6px;border:1px solid var(--border-subtle)}
 .freq-table th{background:rgba(15,23,42,.8);color:var(--accent-blue);font-weight:700}
 .freq-cell{position:relative}
 .freq-bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent-blue);border-radius:2px}
 .freq-cell.max{background:rgba(56,189,248,.12)}
 
-/* ============================================================
-   KBD
-   ============================================================ */
 kbd{
     display:inline-block;padding:2px 6px;font-size:.7rem;
     font-family:'JetBrains Mono',monospace;
@@ -497,9 +326,6 @@ kbd{
     border-radius:4px;color:#cbd5e1;font-weight:600;
 }
 
-/* ============================================================
-   RESPONSIVE
-   ============================================================ */
 @media(max-width:576px){
     .app-header-inner{padding:12px 16px;flex-direction:column;align-items:stretch}
     .brand{justify-content:center}
@@ -515,22 +341,13 @@ kbd{
     .btn-gold-glow{padding:12px 24px;font-size:.9rem;width:100%}
 }
 
-/* ============================================================
-   REDUCED MOTION
-   ============================================================ */
 @media(prefers-reduced-motion:reduce){
-    *,*::before,*::after{
-        animation-duration:.01ms!important;
-        transition-duration:.01ms!important;
-    }
+    *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}
 }
 </style>
 </head>
 <body>
 
-<!-- ============================================================
-     STICKY HEADER
-     ============================================================ -->
 <header class="app-header">
     <div class="app-header-inner">
         <a href="#" class="brand">
@@ -547,19 +364,15 @@ kbd{
     </div>
 </header>
 
-<!-- ============================================================
-     MAIN
-     ============================================================ -->
 <main class="app-main">
 
-    <!-- Hero -->
     <section class="hero">
         <h1>ระบบคำนวณและสุ่มตัวเลขจากสถิติ 10 ปี</h1>
         <p>คำนวณความน่าจะเป็นแบบถ่วงน้ำหนักรายหลัก (Weighted Statistical Model) จากข้อมูลผลสลากกินแบ่งรัฐบาลย้อนหลัง</p>
 
         <div class="status-strip">
-            <span class="status-pill upload" id="dataStatusBadge">
-                <span class="dot"></span> กำลังโหลด...
+            <span class="status-pill loading" id="dataStatusBadge">
+                <span class="dot"></span> กำลังโหลดข้อมูล...
             </span>
             <label for="fileUpload" class="btn-pro" style="cursor:pointer;margin:0">
                 📁 อัปโหลดไฟล์ (.txt / .csv / .xlsx)
@@ -577,10 +390,8 @@ kbd{
         </p>
     </section>
 
-    <!-- Cards Grid -->
     <div class="grid grid-main">
 
-        <!-- 6 หลัก -->
         <div class="card-pro span-full">
             <div class="card-head">
                 <span class="card-badge">🏆 หมวดที่ 1 · รางวัลที่ 1 (6 หลัก)</span>
@@ -604,13 +415,11 @@ kbd{
             </div>
         </div>
 
-        <!-- 3 หลัก -->
         <div class="card-pro">
             <div class="card-head">
                 <span class="card-badge">🎯 หมวดที่ 2 · เลขหน้า/ท้าย 3 ตัว</span>
                 <span class="card-meta">สุ่ม 4 ชุดไม่ซ้ำ · 2 หน้า + 2 ท้าย</span>
             </div>
-
             <div class="three-groups" id="display3">
                 <div class="three-group front">
                     <div class="three-group-title">🔸 เลขหน้า 3 ตัว</div>
@@ -627,7 +436,6 @@ kbd{
                         <div class="digit-box digit-3">-</div>
                     </div>
                 </div>
-
                 <div class="three-group last">
                     <div class="three-group-title">🔹 เลขท้าย 3 ตัว</div>
                     <div class="three-pair">
@@ -644,7 +452,6 @@ kbd{
                     </div>
                 </div>
             </div>
-
             <div class="action-row" style="margin-top:20px">
                 <button class="btn-pro btn-purple-glow" id="btn3" onclick="generate3Digits4Times()" style="width:100%;justify-content:center">
                     ⚡ คำนวณและสุ่มเลข 3 หลัก (4 ครั้ง)
@@ -655,7 +462,6 @@ kbd{
             </div>
         </div>
 
-        <!-- 2 หลัก -->
         <div class="card-pro">
             <div class="card-head">
                 <span class="card-badge">💰 หมวดที่ 3 · เลขท้าย 2 ตัว</span>
@@ -676,7 +482,6 @@ kbd{
         </div>
     </div>
 
-    <!-- Export Bar -->
     <div class="export-bar">
         <button class="btn-pro" onclick="copyResult('all')">📋 คัดลอกทั้งหมด</button>
         <button class="btn-pro" onclick="exportResults('txt')">📥 ดาวน์โหลด .txt</button>
@@ -685,7 +490,6 @@ kbd{
         <button class="btn-pro" onclick="clearLastResultConfirm()" style="border-color:rgba(239,68,68,.4);color:#f87171">🗑️ ลบผลลัพธ์</button>
     </div>
 
-    <!-- History Panel -->
     <div class="panel">
         <div class="panel-header" id="historyHeader">
             <div class="panel-title">📜 ประวัติการสุ่ม <span style="color:var(--text-muted);font-weight:500">(<span id="historyCount">0</span> รายการ)</span></div>
@@ -700,18 +504,13 @@ kbd{
     </div>
 </main>
 
-<!-- ============================================================
-     FOOTER
-     ============================================================ -->
 <footer class="app-footer">
     <strong>JackZaa AI</strong> · Statistical Lottery Engine · v2.0 Professional Edition
     <div style="margin-top:4px;font-size:.75rem">ระบบจำลองเพื่อการศึกษาเท่านั้น · ไม่มีส่วนเกี่ยวข้องกับการพนัน</div>
 </footer>
 
-<!-- Toast Stack -->
 <div class="toast-stack" id="toastStack" role="status" aria-live="polite"></div>
 
-<!-- Modal -->
 <div class="modal fade" id="modelModal" tabindex="-1" aria-labelledby="modelModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
@@ -724,15 +523,14 @@ kbd{
     </div>
 </div>
 
-<!-- Libraries -->
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
 <script>
 /* ============================================================
-   EMBEDDED DATA (56 งวด)
+   ข้อมูลสำรอง (fallback) — 56 งวดแรก (กรณี fetch ล้มเหลว)
    ============================================================ */
-const EMBEDDED_LOTTERY_CSV = `draw_date,first_prize,front_three_digits,last_three_digits,last_two_digits
+const FALLBACK_CSV = `draw_date,first_prize,front_three_digits,last_three_digits,last_two_digits
 2010-03-01,215227,045998;369715;805435;842613;960407,089629;173911;250162;339169;546481;583223;807838;810875;855317;931770,97
 2010-03-16,364222,161324;471341;496778;772996;787267,095975;158648;198653;332371;418005;690308;752066;758127;858556;902436,97
 2010-04-01,959517,047571;076154;191813;372047;539618,041454;047396;317055;400489;476571;530319;779577;785513;887779;992897,22
@@ -790,6 +588,30 @@ const EMBEDDED_LOTTERY_CSV = `draw_date,first_prize,front_three_digits,last_thre
 2012-06-01,882727,185177;377222;386831;472605;966326,334294;444103;543337;659371;724500;753132;757663;937735;944226;958586,38
 2012-06-16,159373,206112;438124;546149;748249;835739,009662;089200;283482;483012;586676;667483;765137;773736;912261;966651,51
 2012-07-01,915900,002575;260757;391610;408923;691388,033919;062266;355485;511746;513806;537024;664698;807223;845154;880174,68`;
+
+/* ============================================================
+   CSV LOADER (Fetch จาก repo)
+   ============================================================ */
+let EMBEDDED_LOTTERY_CSV = FALLBACK_CSV;
+let csvSource = 'fallback';
+
+const CSV_FILENAME = 'thai-lottery-results.csv';
+
+async function loadCSVFromRepo(){
+    try{
+        const res = await fetch(CSV_FILENAME, { cache: 'no-cache' });
+        if(!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        if(text.length < 100) throw new Error('CSV ว่าง');
+        EMBEDDED_LOTTERY_CSV = text;
+        csvSource = 'repo';
+        return true;
+    }catch(err){
+        console.warn('โหลด CSV จาก repo ไม่สำเร็จ:', err);
+        csvSource = 'fallback';
+        return false;
+    }
+}
 
 /* ============================================================
    MODULE: CONSTANTS
@@ -878,9 +700,10 @@ const Stats = {
             twoDigits: w2 || Array.from({length:2},()=>Array(10).fill(1))
         };
         state.modelMeta = {
-            source:'embedded',
+            source: csvSource === 'repo' ? 'embedded' : 'fallback',
             sampleCount:{six:nums.six.length, three:nums.three.length, two:nums.two.length},
-            uploadedAt:null
+            uploadedAt:null,
+            csvSource: csvSource
         };
     },
     weightedRandom(weights){
@@ -893,7 +716,6 @@ const Stats = {
         return "9";
     },
     getHotCold(weights){
-        // คืน { hot: [indexes], cold: [indexes] }
         const arr = weights.map((w,i)=>({i, w}));
         const sorted = [...arr].sort((a,b)=>b.w - a.w);
         return {
@@ -1011,13 +833,16 @@ const UI = {
         const s = state.modelMeta.sampleCount;
         if(state.modelMeta.source === 'embedded'){
             el.className = 'status-pill';
-            el.innerHTML = `<span class="dot"></span> สถิติฝังในไฟล์ (${s.six} งวด)`;
+            el.innerHTML = `<span class="dot"></span> สถิติจาก repo (${s.six} งวด · 6/3/2 หลัก)`;
+        }else if(state.modelMeta.source === 'fallback'){
+            el.className = 'status-pill loading';
+            el.innerHTML = `<span class="dot"></span> ข้อมูลสำรอง (${s.six} งวด)`;
         }else if(state.modelMeta.source === 'upload'){
             el.className = 'status-pill upload';
             el.innerHTML = `<span class="dot"></span> อัปเดตแล้ว (6:${s.six} · 3:${s.three} · 2:${s.two})`;
         }else{
             el.className = 'status-pill';
-            el.innerHTML = `<span class="dot"></span> ฐานข้อมูลมาตรฐาน 10 ปี`;
+            el.innerHTML = `<span class="dot"></span> ฐานข้อมูลมาตรฐาน`;
         }
     },
     restoreLastToDOM(){
@@ -1255,7 +1080,6 @@ const Exporter = {
             };
             return { content:JSON.stringify(obj, null, 2), filename:`jackzaa-${ts}.json`, mime:'application/json' };
         }
-        // txt
         const lines = [
             '=== JackZaa AI · ผลการสุ่ม ===',
             'เวลา: ' + now.toLocaleString('th-TH'),
@@ -1284,7 +1108,7 @@ const Exporter = {
 };
 
 /* ============================================================
-   PUBLIC HANDLERS (called from onclick)
+   PUBLIC HANDLERS
    ============================================================ */
 function autoSpinAll(){ Generator.all(); }
 function generate6Digits(){ Generator.six(); }
@@ -1331,7 +1155,7 @@ function clearLastResultConfirm(){
 }
 
 function resetModel(){
-    if(!confirm('ต้องการรีเซ็ตโมเดลกลับเป็นสถิติที่ฝังในไฟล์หรือไม่?\n(สถิติที่อัปโหลดจะถูกลบ แต่ประวัติการสุ่มยังอยู่)')) return;
+    if(!confirm('ต้องการรีเซ็ตโมเดลกลับเป็นสถิติจาก repo หรือไม่?\n(สถิติที่อัปโหลดจะถูกลบ แต่ประวัติการสุ่มยังอยู่)')) return;
     Stats.buildInitialModel();
     localStorage.removeItem(CFG.STORAGE_MODEL);
     state.lastResult = { six:null, three:null, two:null };
@@ -1391,16 +1215,18 @@ function showModelDetails(){
     const s = state.modelMeta.sampleCount;
     let sourceLabel;
     if(state.modelMeta.source === 'embedded'){
-        sourceLabel = `สถิติที่ฝังในไฟล์ (${s.six} งวด)`;
-    }else if(state.modelMeta.source === 'default'){
-        sourceLabel = 'ค่าเริ่มต้น (สถิติมาตรฐาน 10 ปี)';
-    }else{
+        sourceLabel = `สถิติจาก repo (${s.six} งวด)`;
+    }else if(state.modelMeta.source === 'fallback'){
+        sourceLabel = `ข้อมูลสำรองในไฟล์ (${s.six} งวด)`;
+    }else if(state.modelMeta.source === 'upload'){
         sourceLabel = 'ไฟล์ที่อัปโหลด';
+    }else{
+        sourceLabel = 'ฐานข้อมูลมาตรฐาน';
     }
 
     let html = `<div class="alert" style="background:rgba(30,41,59,.6);border:1px solid var(--border-subtle);color:var(--text-primary);border-radius:12px;padding:16px;margin-bottom:20px">
         <div style="margin-bottom:4px"><strong>แหล่งที่มา:</strong> ${sourceLabel}</div>`;
-    if(state.modelMeta.source === 'embedded' || state.modelMeta.source === 'upload'){
+    if(state.modelMeta.source !== 'default'){
         html += `<div style="margin-bottom:4px"><strong>จำนวนตัวอย่าง:</strong> 6 หลัก ${s.six} · 3 หลัก ${s.three} · 2 หลัก ${s.two}</div>`;
     }
     if(state.modelMeta.source === 'upload' && state.modelMeta.uploadedAt){
@@ -1464,7 +1290,6 @@ function applyUploadedNumbers(nums){
 }
 
 function handleFile(file){
-    // ตรวจขนาดไฟล์ (สูงสุด 50MB)
     if(file.size > 50 * 1024 * 1024){
         Toast.show('ไฟล์ใหญ่เกิน 50MB', 'error');
         return;
@@ -1517,28 +1342,33 @@ document.addEventListener('keydown', function(e){
 });
 
 /* ============================================================
-   INIT
+   INIT (Async — รอโหลด CSV จาก repo ก่อน)
    ============================================================ */
-(function init(){
+(async function init(){
     Toast.init();
 
-    // Load model
+    // 1. โหลด CSV จาก repo (397 งวด)
+    const csvLoaded = await loadCSVFromRepo();
+
+    // 2. โหลด model จาก localStorage (ถ้าเคยอัปโหลด)
     if(Store.loadModel()){
+        // ถ้าเคยอัปโหลด manual ใช้ค่านั้น
         UI.updateStatusBadge();
     }else{
+        // สร้างจาก CSV (397 งวด หรือ fallback 56 งวด)
         Stats.buildInitialModel();
         UI.updateStatusBadge();
+
+        if(csvLoaded){
+            Toast.show('โหลดสถิติ 397 งวดจาก repo สำเร็จ', 'success');
+        }else{
+            Toast.show('โหลด CSV ไม่สำเร็จ · ใช้ข้อมูลสำรอง 56 งวด', 'info');
+        }
     }
 
-    // Load last result
-    if(Store.loadLast()){
-        UI.restoreLastToDOM();
-    }
-
-    // Render history
+    if(Store.loadLast()) UI.restoreLastToDOM();
     History.render();
 
-    // History header click (event delegation)
     const header = document.getElementById('historyHeader');
     const clearBtn = document.getElementById('clearHistoryBtn');
     if(header){
@@ -1557,7 +1387,6 @@ document.addEventListener('keydown', function(e){
         });
     }
 
-    // File upload
     document.getElementById('fileUpload').addEventListener('change', function(e){
         const file = e.target.files[0];
         if(!file) return;
@@ -1565,7 +1394,6 @@ document.addEventListener('keydown', function(e){
         e.target.value = '';
     });
 
-    // Modal backdrop click
     const modalEl = document.getElementById('modelModal');
     if(modalEl){
         modalEl.addEventListener('click', function(e){
